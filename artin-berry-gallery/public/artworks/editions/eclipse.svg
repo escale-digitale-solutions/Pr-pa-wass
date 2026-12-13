@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="640" viewBox="0 0 640 800">
+  <title>L’éclipse</title>
+  <defs>
+    <pattern id="grain" width="37" height="31" patternUnits="userSpaceOnUse">
+      <path d="M2 4h3m6 11h3m-7 9h5m6-15h2m4 7h3m5-8h3m-10 18h7" stroke="#f8e6d3" stroke-opacity=".27"/>
+      <path d="M3 16h4m9-14h3m6 1h5M7 29h2m12-8h4m5-3h6" stroke="#35172d" stroke-opacity=".3"/>
+    </pattern>
+    <pattern id="sun" width="6" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-6)">
+      <path d="M1 0v18" stroke="#edb65f" stroke-width="1.5"/>
+    </pattern>
+    <clipPath id="crop"><path d="M31 31h578v738H31z"/></clipPath>
+    <clipPath id="disc"><circle cx="315" cy="360" r="236"/></clipPath>
+  </defs>
+  <rect width="640" height="800" fill="#f8ebd9"/>
+  <g clip-path="url(#crop)">
+    <path fill="#723348" d="M0 0h640v800H0z"/>
+    <circle cx="320" cy="360" r="331" fill="url(#sun)"/>
+    <circle cx="314" cy="360" r="250" fill="none" stroke="#e68a5f" stroke-width="3"/>
+    <circle cx="315" cy="360" r="236" fill="#ffbd5b"/>
+    <g clip-path="url(#disc)">
+      <circle cx="270" cy="283" r="228" fill="#211935"/>
+      <circle cx="251" cy="265" r="142" fill="#34203f"/>
+      <path d="M56 380Q192 469 320 423Q487 368 608 445V641H42" fill="#dc5038"/>
+      <path d="M32 441Q167 512 317 479Q476 426 608 501V641H42" fill="#ee8160"/>
+      <path d="M32 505Q114 559 302 523Q479 478 608 574V641H42" fill="#f6bc83"/>
+    </g>
+    <path d="M30 698L281 569L376 621L563 548L620 565V800H30" fill="#3e2040"/>
+    <path d="M0 775L213 634L367 705L531 613L681 674V820H0" fill="#271a35"/>
+    <path fill="url(#grain)" d="M0 0h640v800H0z"/>
+  </g>
+</svg>

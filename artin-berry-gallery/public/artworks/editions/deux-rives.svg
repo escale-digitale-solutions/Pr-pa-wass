@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="448" viewBox="0 0 800 560">
+  <title>Les deux rives</title>
+  <defs>
+    <pattern id="grain" width="28" height="37" patternUnits="userSpaceOnUse">
+      <path d="M7 3h7M1 18h2m4 8h4m4-10h3m2-8h3m4 23h3M13 30h2M4 33h2" stroke="#f6dfc3" stroke-opacity=".36"/>
+      <path d="M2 15h4m6-6h2m6-8h3M3 23h4m13-3h4m-7 12h3M15 5h5" stroke="#782e31" stroke-opacity=".28"/>
+    </pattern>
+    <pattern id="steps" width="23" height="16" patternUnits="userSpaceOnUse">
+      <path d="M-1 13H9V4H23" stroke="#e9b786" stroke-width="2" fill="none"/>
+    </pattern>
+    <clipPath id="crop"><path d="M30 30h740v500H30z"/></clipPath>
+  </defs>
+  <rect width="800" height="560" fill="#f8ead8"/>
+  <g clip-path="url(#crop)">
+    <path fill="#f5d2af" d="M0 0h800v560H0z"/>
+    <path d="M0 86Q136 53 302 151T800 76V570H0Z" fill="#e1a79a"/>
+    <circle cx="475" cy="188" r="108" fill="#b23d36"/>
+    <path d="M-20 247Q250 157 390 198Q545 257 812 155V569H0Z" fill="#f1ac41"/>
+    <path fill="#ba4837" d="M0 155Q125 113 266 243C380 337 484 337 582 270Q654 210 824 212V569H0Z"/>
+    <path fill="#351d36" d="M0 182Q155 139 279 274C379 384 504 389 617 279Q670 229 843 255V569H0Z"/>
+    <path d="M0 199Q124 189 200 262L280 367Q160 358 0 462M578 347Q657 257 841 269V411Q742 342 578 347" fill="url(#steps)"/>
+    <path d="M-9 431C166 296 319 340 402 402C520 491 557 391 619 370Q721 333 819 372V579H0" fill="#eb7456"/>
+    <path d="M-9 513C123 382 267 357 380 436C482 508 566 491 651 423Q737 379 822 435V580H0" fill="#ecb475"/>
+    <path d="M441 546C317 394 575 420 482 373C366 313 559 329 467 275L426 249Q593 290 549 317T560 387C601 437 364 456 686 553" fill="#fceed7"/>
+    <path fill="url(#grain)" d="M0 0h800v560H0z"/>
+  </g>
+</svg>

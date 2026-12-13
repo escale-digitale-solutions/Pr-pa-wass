@@ -1,7 +1,11 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
-import { ARTWORKS, asset, formatPrice } from './data/artworks'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useGallery } from './store'
 import { Cart } from './components/Cart'
+import { Catalogue, type Selection } from './components/Catalogue'
+import { Lightbox } from './components/Lightbox'
+import { ArtworkPanel } from './components/ArtworkPanel'
+import type { Entry } from './visit'
+import './styles/gallery.css'
 
 const ImmersiveApp = lazy(() => import('./ImmersiveApp'))
 class RenderBoundary extends Component<{ children: ReactNode; onFailure: () => void }, { failed: boolean }> {
@@ -11,42 +15,58 @@ class RenderBoundary extends Component<{ children: ReactNode; onFailure: () => v
   render() { return this.state.failed ? null : this.props.children }
 }
 
-export default function App() {
-  const [immersive, setImmersive] = useState(false)
+const { goHome, enter } = useGallery.getState()
+
+export default function App({ title }: { title?: string }) {
+  const [entry, setEntry] = useState<Entry>({})
   const [failure, setFailure] = useState(false)
-  const cart = useGallery((s) => s.cart)
-  const leave = () => {
-    setImmersive(false)
-    useGallery.getState().goHome()
-    useGallery.setState({ ready: false, cartOpen: false })
+  const visiting = useGallery(s => s.phase === 'visiting')
+  const ready = useGallery(s => s.ready)
+  const panel = useGallery(s => s.selectedId)
+  const modal = useGallery(s => s.lightbox || s.cartOpen)
+  const selection = useRef<Selection>({ top: 0, slide: 0, room: '', search: '' })
+  const save = useCallback((value: Selection) => { selection.current = value }, [])
+  const open = (destination: Entry) => {
+    setEntry(destination)
+    setFailure(false)
+    enter()
   }
-  const fail = () => { leave(); setFailure(true) }
+  const fail = () => {
+    selection.current.top = 0
+    goHome()
+    setFailure(true)
+  }
   useEffect(() => {
-    const onFailure = () => { setImmersive(false); setFailure(true); useGallery.setState({ ready: false, cartOpen: false }) }
-    window.addEventListener('gallery-render-failed', onFailure)
-    return () => window.removeEventListener('gallery-render-failed', onFailure)
+    window.addEventListener('gallery-render-failed', fail)
+    return () => window.removeEventListener('gallery-render-failed', fail)
   }, [])
-  if (immersive) return <>
-    <RenderBoundary onFailure={fail}>
-      <Suspense fallback={<div className="catalogue"><p role="status">Préparation de la visite 3D…</p></div>}><ImmersiveApp /></Suspense>
-    </RenderBoundary>
-    <button className="catalogue-return" onClick={leave}>Retour au catalogue</button>
-  </>
-  return <main className="catalogue">
-    <header>
-      <img width="200" src={asset('logo/artin-berry-logo-ink.png')} alt="Artin Berry" />
-      <button className="btn btn--ghost" onClick={() => useGallery.getState().setCart(true)}>Panier ({Object.values(cart).reduce((a, b) => a + b, 0)})</button>
-    </header>
-    <h1>Les œuvres, à votre rythme.</h1>
-    <p>Parcourez la collection ou explorez les salles en trois dimensions.</p>
-    {failure && <p role="alert">La visite 3D a été interrompue. Vous pouvez continuer à découvrir les œuvres dans ce catalogue.</p>}
-    <button className="btn btn--primary" onClick={() => { setFailure(false); useGallery.setState({ ready: false, phase: 'landing', cartOpen: false }); setImmersive(true) }}>Visiter en 3D</button>
-    <div className="catalogue-grid">{ARTWORKS.map(a => <article key={a.id}>
-      <img src={asset(a.imagePreview ?? a.image)} alt={a.title} width="512" height="768" loading="lazy" decoding="async" />
-      <p>{a.artist}</p><h2>{a.title}</h2>
-      <details><summary>Description et détails</summary><p>{a.description}</p><p>{[a.year, a.dimensions, a.technique].filter(Boolean).join(' · ')}</p></details>
-      {a.price != null && <><p>{formatPrice(a.price)}</p><button className="btn btn--ghost" onClick={() => useGallery.getState().addToCart(a.id)}>Ajouter au panier{cart[a.id] ? ` (${cart[a.id]})` : ''}</button></>}
-    </article>)}</div>
+  useEffect(() => {
+    if (visiting) return
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      const st = useGallery.getState()
+      if (st.lightbox) st.setLightbox(false)
+      else if (st.cartOpen) st.setCart(false)
+      else if (st.selectedId) st.select(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [visiting])
+  return <>
+    {visiting ? <>
+      <RenderBoundary onFailure={fail}>
+        <Suspense fallback={<div className="notice" role="status">Ouverture de la visite 3D…</div>}>
+          <ImmersiveApp entry={entry} />
+        </Suspense>
+      </RenderBoundary>
+      {!ready && <button className="exitLoad btn btn--ghost" onClick={goHome}>Retour au catalogue</button>}
+    </> : <>
+      <Catalogue title={title} open={open} failure={failure} restore={selection.current} save={save} blocked={!!panel || modal} />
+      {panel && <div className="paper-shade" onClick={() => useGallery.getState().select(null)} />}
+    </>}
+    <ArtworkPanel key={visiting ? 'scene' : 'catalogue'} enter={visiting ? undefined : open} />
     <Cart />
-  </main>
+    <Lightbox />
+  </>
 }

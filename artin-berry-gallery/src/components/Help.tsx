@@ -14,6 +14,8 @@ export function Help() {
         <p className="eyebrow">Commandes</p>
         <h2 className="help__title">Visiter la galerie</h2>
         <div className="help__grid">
+          <div><h3>Choisir une salle</h3><p>Ouvrez le plan et choisissez une destination ou un parcours. Activez le déplacement instantané pour éviter les mouvements de caméra.</p></div>
+          {navigator.xr && <div><h3>Casque WebXR</h3><p>Sur un casque compatible, la gâchette passe à la salle suivante. Serrez la poignée pour revenir en arrière. Utilisez le menu du casque pour quitter.</p></div>}
           <div>
             <h3>Regarder</h3>
             <p>{isTouch ? 'Faites glisser un doigt sur l’écran, ou utilisez la manette en bas à droite, en même temps que celle de déplacement.' : 'Cliquez-glissez avec la souris. Les flèches ← → font pivoter le regard.'}</p>
@@ -29,8 +31,8 @@ export function Help() {
           <div>
             <h3>Découvrir</h3>
             <p>
-              {isTouch ? 'Touchez une œuvre' : 'Cliquez sur une œuvre'} pour ouvrir sa fiche, puis « Observer en grand » pour la voir en détail. Sur la
-              tablette de verre, le bouton « Ajouter au panier » l’ajoute à votre panier.
+              {isTouch ? 'Touchez une œuvre' : 'Cliquez sur une œuvre'} pour ouvrir sa fiche, puis « Observer en grand » pour la voir en détail. Pour les œuvres en vente, la fiche et la
+              tablette de verre permettent l’ajout au panier.
               {isTouch ? '' : ' Échap referme la fiche.'}
             </p>
           </div>

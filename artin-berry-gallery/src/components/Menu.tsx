@@ -45,7 +45,7 @@ export function Menu() {
             </section>
           ))}
         </div>
-        <div className="menu__quality">
+        {!isTouch && <div className="menu__quality">
           <span className="eyebrow">Qualité du rendu</span>
           <div role="group" aria-label="Qualité du rendu">
             {(
@@ -54,13 +54,14 @@ export function Menu() {
                 ['medium', 'Équilibrée'],
                 ['low', 'Légère'],
               ] as const
-            ).filter(([q]) => !isTouch || q === 'low').map(([q, label]) => (
+            ).map(([q, label]) => (
               <button key={q} className={quality === q ? 'is-active' : ''} onClick={() => setQuality(q)} tabIndex={open ? 0 : -1}>
                 {label}
               </button>
             ))}
           </div>
         </div>
+        }
         <div className="menu__foot">
           <button className="text-btn" onClick={() => setHelp(true)} tabIndex={open ? 0 : -1}>
             Aide aux commandes

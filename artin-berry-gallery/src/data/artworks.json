@@ -9,17 +9,17 @@
     "note": "Affiche d'art",
     "description": "Un assemblage de formes géométriques aux couleurs intenses — tours, arches, toits et motifs végétaux — compose un jardin de château imaginaire, construit comme un vitrail.",
     "image": "artworks/tex/klee-burggarten.jpg",
-    "imagePreview": "artworks/preview/klee-burggarten.jpg",
+    "imagePreview": "artworks/preview/klee-burggarten.webp",
     "imageFull": "artworks/full/klee-burggarten.jpg",
     "room": "Salle Terracotta",
     "placement": {
       "wall": "terra-sud",
-      "position": -10.2,
-      "height": 1.68
+      "position": -10.64,
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.38,
+      "height": 2.07
     },
     "frame": "oak",
     "price": 59
@@ -34,17 +34,17 @@
     "note": "Affiche d'art",
     "description": "Un visage rond, bâti de plans géométriques jaunes, roses et blancs sur un fond orangé. Deux yeux rouges et un sourcil arqué lui donnent une expression énigmatique.",
     "image": "artworks/tex/klee-senecio.jpg",
-    "imagePreview": "artworks/preview/klee-senecio.jpg",
+    "imagePreview": "artworks/preview/klee-senecio.webp",
     "imageFull": "artworks/full/klee-senecio.jpg",
     "room": "Salle Terracotta",
     "placement": {
       "wall": "terra-ouest",
       "position": 2.6,
-      "height": 1.68
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.24,
+      "height": 1.86
     },
     "frame": "oak",
     "price": 59
@@ -59,17 +59,17 @@
     "note": "Affiche d'art",
     "description": "Des bandes de couleur — bleu, jaune, rouge, violet — parcourues d'une écriture de traits, d'arches et de triangles qui évoque les façades serrées d'une ville ancienne.",
     "image": "artworks/tex/klee-old-city.jpg",
-    "imagePreview": "artworks/preview/klee-old-city.jpg",
+    "imagePreview": "artworks/preview/klee-old-city.webp",
     "imageFull": "artworks/full/klee-old-city.jpg",
     "room": "Salle Terracotta",
     "placement": {
       "wall": "terra-ouest",
       "position": -2.6,
-      "height": 1.68
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.24,
+      "height": 1.86
     },
     "frame": "oak",
     "price": 59
@@ -84,17 +84,17 @@
     "note": "Affiche d'art",
     "description": "Une fleur stylisée, cercle rose porté par une fine tige verte, s'épanouit sur un champ de points multicolores disposés en rangées.",
     "image": "artworks/tex/klee-blossoming.jpg",
-    "imagePreview": "artworks/preview/klee-blossoming.jpg",
+    "imagePreview": "artworks/preview/klee-blossoming.webp",
     "imageFull": "artworks/full/klee-blossoming.jpg",
     "room": "Salle Terracotta",
     "placement": {
       "wall": "terra-nord",
-      "position": -10.2,
-      "height": 1.68
+      "position": -10.64,
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.32,
+      "height": 1.98
     },
     "frame": "oak",
     "price": 59
@@ -109,17 +109,17 @@
     "note": "Affiche d'art · mention « Saint Louis Art Museum — Modern Art Collection »",
     "description": "Des formes outremer, cernées de brun sombre, se juxtaposent comme autant de trouées de ciel aperçues entre les branches à la tombée du jour.",
     "image": "artworks/tex/klee-late-evening.jpg",
-    "imagePreview": "artworks/preview/klee-late-evening.jpg",
+    "imagePreview": "artworks/preview/klee-late-evening.webp",
     "imageFull": "artworks/full/klee-late-evening.jpg",
     "room": "Salle Bleu nuit",
     "placement": {
       "wall": "nuit-ouest",
-      "position": -10.2,
-      "height": 1.68
+      "position": -10.62,
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.22,
+      "height": 1.83
     },
     "frame": "oak",
     "price": 59
@@ -134,17 +134,17 @@
     "note": "Affiche d'art · mention « Giverny · France »",
     "description": "Une rangée de peupliers élancés se reflète dans l'eau, dans une lumière rose et bleutée où le ciel et la rivière semblent se confondre.",
     "image": "artworks/tex/monet-effet-rose.jpg",
-    "imagePreview": "artworks/preview/monet-effet-rose.jpg",
+    "imagePreview": "artworks/preview/monet-effet-rose.webp",
     "imageFull": "artworks/full/monet-effet-rose.jpg",
     "room": "Salle Bleu nuit",
     "placement": {
       "wall": "nuit-nord",
       "position": -2.6,
-      "height": 1.68
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.46,
+      "height": 2.19
     },
     "frame": "champagne",
     "price": 59
@@ -159,17 +159,17 @@
     "note": "Affiche d'art · mention « Saint-Rémy-de-Provence »",
     "description": "Des branches d'amandier en fleurs se déploient sur un ciel turquoise ; les pétales blancs, rehaussés de rose, sont cernés d'un trait net et vigoureux.",
     "image": "artworks/tex/van-gogh-printemps.jpg",
-    "imagePreview": "artworks/preview/van-gogh-printemps.jpg",
+    "imagePreview": "artworks/preview/van-gogh-printemps.webp",
     "imageFull": "artworks/full/van-gogh-printemps.jpg",
     "room": "Salle Bleu nuit",
     "placement": {
       "wall": "nuit-nord",
       "position": 2.6,
-      "height": 1.68
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.46,
+      "height": 2.19
     },
     "frame": "champagne",
     "price": 59
@@ -184,17 +184,17 @@
     "note": "Affiche d'art · mention « Impressionnisme français »",
     "description": "Un pont de bois arqué enjambe un bassin couvert de nymphéas, au cœur d'une végétation dense traitée en touches vertes et bleues.",
     "image": "artworks/tex/monet-giverny.jpg",
-    "imagePreview": "artworks/preview/monet-giverny.jpg",
+    "imagePreview": "artworks/preview/monet-giverny.webp",
     "imageFull": "artworks/full/monet-giverny.jpg",
     "room": "Salle Bleu nuit",
     "placement": {
       "wall": "nuit-est",
-      "position": -10.2,
-      "height": 1.68
+      "position": -10.62,
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.22,
+      "height": 1.83
     },
     "frame": "champagne",
     "price": 59
@@ -209,17 +209,17 @@
     "note": "Affiche d'art",
     "description": "Une mosaïque de touches colorées, serrées comme les tesselles d'un pavement, où des verts tendres et des rouges vifs affleurent parmi des tons plus sourds. La composition repose entièrement sur le rythme de la couleur.",
     "image": "artworks/tex/klee-may-picture.jpg",
-    "imagePreview": "artworks/preview/klee-may-picture.jpg",
+    "imagePreview": "artworks/preview/klee-may-picture.webp",
     "imageFull": "artworks/full/klee-may-picture.jpg",
     "room": "Salle Ocre",
     "placement": {
       "wall": "ocre-nord",
-      "position": 10.2,
-      "height": 1.68
+      "position": 10.65,
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.34,
+      "height": 2.01
     },
     "frame": "oak",
     "price": 59
@@ -234,17 +234,17 @@
     "note": "Affiche d'art",
     "description": "Une fenêtre grande ouverte sur un port : barques aux mâts orangés, pots de fleurs sur le rebord, murs roses et turquoise. La couleur pure, posée en touches franches, construit à elle seule l'espace et la lumière.",
     "image": "artworks/tex/matisse-open-window-collioure.jpg",
-    "imagePreview": "artworks/preview/matisse-open-window-collioure.jpg",
+    "imagePreview": "artworks/preview/matisse-open-window-collioure.webp",
     "imageFull": "artworks/full/matisse-open-window-collioure.jpg",
     "room": "Salle Ocre",
     "placement": {
       "wall": "ocre-est",
       "position": -2.6,
-      "height": 1.68
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.24,
+      "height": 1.86
     },
     "frame": "black",
     "price": 59
@@ -259,17 +259,17 @@
     "note": "Affiche d'art",
     "description": "Un jardin luxuriant baigné de mauve et de bleu : troncs violets, feuillages d'un vert profond et grandes feuilles découpées au premier plan.",
     "image": "artworks/tex/matisse-paysage-marocain.jpg",
-    "imagePreview": "artworks/preview/matisse-paysage-marocain.jpg",
+    "imagePreview": "artworks/preview/matisse-paysage-marocain.webp",
     "imageFull": "artworks/full/matisse-paysage-marocain.jpg",
     "room": "Salle Ocre",
     "placement": {
       "wall": "ocre-est",
       "position": 2.6,
-      "height": 1.68
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.24,
+      "height": 1.86
     },
     "frame": "black",
     "price": 59
@@ -284,19 +284,179 @@
     "note": "Affiche d'art · mention « Morocco »",
     "description": "Un homme assis de face, drapé dans un ample vêtement vert brodé de pompons, se détache sur de larges aplats jaunes, bleus et verts au-dessus d'un sol rouge.",
     "image": "artworks/tex/matisse-seated-riffian.jpg",
-    "imagePreview": "artworks/preview/matisse-seated-riffian.jpg",
+    "imagePreview": "artworks/preview/matisse-seated-riffian.webp",
     "imageFull": "artworks/full/matisse-seated-riffian.jpg",
     "room": "Salle Ocre",
     "placement": {
       "wall": "ocre-sud",
-      "position": 10.2,
-      "height": 1.68
+      "position": 10.65,
+      "height": 1.64
     },
     "display": {
-      "width": 1.3,
-      "height": 1.95
+      "width": 1.38,
+      "height": 2.07
     },
     "frame": "black",
     "price": 59
+  },
+  {
+    "id": "edition-ile-flottante",
+    "title": "L’île flottante",
+    "year": "2026",
+    "technique": "Estampe numérique",
+    "note": "Série Rivages · Hors commerce",
+    "description": "Le rais du soleil se brise en éclats jaunes sur une étendue de vert et de bleu. Trois plans de terre ferment la crique et se répondent par leurs silhouettes découpées.",
+    "image": "artworks/editions/ile-flottante.svg",
+    "room": "Salle Sauge",
+    "placement": {
+      "wall": "sauge-ouest",
+      "position": -8.65,
+      "height": 1.64
+    },
+    "display": {
+      "width": 2.1,
+      "height": 1.68
+    },
+    "frame": "oak"
+  },
+  {
+    "id": "edition-delta",
+    "title": "Le delta",
+    "year": "2026",
+    "technique": "Estampe numérique",
+    "note": "Série Rivages · Hors commerce",
+    "description": "Un ruban couleur de sable se dédouble, se resserre et finit en éventail. Les bras du fleuve tracent sur les terres rouges et vertes la carte mouvante d’un delta.",
+    "image": "artworks/editions/delta.svg",
+    "room": "Salle Sauge",
+    "placement": {
+      "wall": "sauge-ouest",
+      "position": -11.98,
+      "height": 1.64
+    },
+    "display": {
+      "width": 1.36,
+      "height": 1.7
+    },
+    "frame": "black"
+  },
+  {
+    "id": "edition-hautes-herbes",
+    "title": "Les hautes herbes",
+    "year": "2026",
+    "technique": "Estampe numérique",
+    "note": "Série Rivages · Hors commerce",
+    "description": "Les tiges se croisent devant un disque de lumière pâle. Les mêmes formes, reprises en noir, en rouge et en jaune, donnent la mesure du vent dans les roseaux.",
+    "image": "artworks/editions/hautes-herbes.svg",
+    "room": "Salle Sauge",
+    "placement": {
+      "wall": "sauge-nord",
+      "position": -12.14,
+      "height": 1.64
+    },
+    "display": {
+      "width": 1.76,
+      "height": 1.76
+    },
+    "frame": "black"
+  },
+  {
+    "id": "edition-passe",
+    "title": "La passe",
+    "year": "2026",
+    "technique": "Estampe numérique",
+    "note": "Série Rivages · Hors commerce",
+    "description": "Une petite voile rouge s’engage dans un détroit. L’écart entre les falaises sombres ouvre un passage où s’empilent la mer, le ciel et un disque de lune.",
+    "image": "artworks/editions/passe.svg",
+    "room": "Salle Sauge",
+    "placement": {
+      "wall": "sauge-nord",
+      "position": -8.76,
+      "height": 1.64
+    },
+    "display": {
+      "width": 2,
+      "height": 1.6
+    },
+    "frame": "oak"
+  },
+  {
+    "id": "edition-zenith",
+    "title": "Zénith",
+    "year": "2026",
+    "technique": "Estampe numérique",
+    "note": "Série Solaires · Hors commerce",
+    "description": "Des disques de vermillon et de safran descendent par degrés vers une ouverture étroite. Au centre, la lumière dessine un seuil dans la masse pourpre des arcades.",
+    "image": "artworks/editions/zenith.svg",
+    "room": "Salle Rose",
+    "placement": {
+      "wall": "rose-nord",
+      "position": 8.55,
+      "height": 1.64
+    },
+    "display": {
+      "width": 1.84,
+      "height": 1.84
+    },
+    "frame": "champagne"
+  },
+  {
+    "id": "edition-deux-rives",
+    "title": "Les deux rives",
+    "year": "2026",
+    "technique": "Estampe numérique",
+    "note": "Série Solaires · Hors commerce",
+    "description": "Deux courbes presque symétriques ménagent un couloir de lumière dans une vallée faite de couches de couleur. En bas de l’image, la rivière vient rompre la symétrie.",
+    "image": "artworks/editions/deux-rives.svg",
+    "room": "Salle Rose",
+    "placement": {
+      "wall": "rose-nord",
+      "position": 11.92,
+      "height": 1.64
+    },
+    "display": {
+      "width": 2.1,
+      "height": 1.47
+    },
+    "frame": "oak"
+  },
+  {
+    "id": "edition-escalier-du-soir",
+    "title": "L’escalier du soir",
+    "year": "2026",
+    "technique": "Estampe numérique",
+    "note": "Série Solaires · Hors commerce",
+    "description": "Sous un disque orangé, des plans de façade prennent la couleur du soir. Les marches d’un escalier noir relient les ouvertures et les ombres d’une architecture imaginaire.",
+    "image": "artworks/editions/escalier-du-soir.svg",
+    "room": "Salle Rose",
+    "placement": {
+      "wall": "rose-est",
+      "position": -12.13,
+      "height": 1.64
+    },
+    "display": {
+      "width": 1.44,
+      "height": 1.92
+    },
+    "frame": "black"
+  },
+  {
+    "id": "edition-eclipse",
+    "title": "L’éclipse",
+    "year": "2026",
+    "technique": "Estampe numérique",
+    "note": "Série Solaires · Hors commerce",
+    "description": "Des arcs irréguliers se superposent dans un ciel lie-de-vin. L’ombre gagne le disque solaire et laisse un croissant d’or suspendu au-dessus des crêtes.",
+    "image": "artworks/editions/eclipse.svg",
+    "room": "Salle Rose",
+    "placement": {
+      "wall": "rose-est",
+      "position": -8.64,
+      "height": 1.64
+    },
+    "display": {
+      "width": 1.44,
+      "height": 1.8
+    },
+    "frame": "black"
   }
 ]

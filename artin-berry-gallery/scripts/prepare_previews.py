@@ -23,8 +23,8 @@ def main() -> None:
         destination.parent.mkdir(parents=True, exist_ok=True)
         with Image.open(PUBLIC / artwork["image"]) as source:
             preview = source.convert("RGB")
-            preview.thumbnail((512, 768), Image.Resampling.LANCZOS)
-            preview.save(destination, quality=82, optimize=True)
+            preview.thumbnail((384, 576), Image.Resampling.LANCZOS)
+            preview.save(destination, quality=78, method=5)
         total += destination.stat().st_size
     print(f"Aperçus : {total:,} octets")
 

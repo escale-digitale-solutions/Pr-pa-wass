@@ -5,7 +5,7 @@ export type Quality = 'high' | 'medium' | 'low'
 
 const params = new URLSearchParams(window.location.search)
 const forced = params.get('quality') as Quality | null
-const isTouch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+const isTouch = window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && window.matchMedia('(any-pointer: coarse)').matches)
 
 interface GalleryState {
   phase: Phase
@@ -16,6 +16,8 @@ interface GalleryState {
   hoveredId: string | null
   nearId: string | null
   lightbox: boolean
+  mapOpen: boolean
+  setMap: (v: boolean) => void
   menuOpen: boolean
   helpOpen: boolean
   /** voile blanc utilisé pour les transitions de caméra lointaines */
@@ -48,7 +50,8 @@ interface GalleryState {
   setQuality: (q: Quality) => void
 }
 
-const CART_KEY = 'artin-berry-panier'
+const scope = params.get('galerie') || (params.has('apercu') ? 'apercu' : '')
+const CART_KEY = 'artin-berry-panier' + (scope ? '-' + scope : '')
 function loadCart(): Record<string, number> {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(CART_KEY) ?? '{}')
@@ -86,31 +89,33 @@ export const useGallery = create<GalleryState>((set, get) => ({
     saveCart({})
     set({ cart: {} })
   },
-  setCart: (v) => set({ cartOpen: v, menuOpen: false, helpOpen: false }),
+  setCart: (v) => set({ cartOpen: v, mapOpen: false, menuOpen: false, helpOpen: false }),
   phase: 'landing',
   ready: false,
   selectedId: null,
   hoveredId: null,
   nearId: null,
   lightbox: false,
+  mapOpen: false,
+  setMap: (v) => set({ mapOpen: v, menuOpen: false, helpOpen: false, cartOpen: false }),
   menuOpen: false,
   helpOpen: false,
   veil: false,
   hintShown: false,
   quality: isTouch ? 'low' : forced && ['high', 'medium', 'low'].includes(forced) ? forced : 'medium',
-  qualityLocked: !!forced,
+  qualityLocked: !isTouch && !!forced && ['low', 'medium', 'high'].includes(forced),
   isTouch,
   setReady: () => set({ ready: true }),
-  enter: () => set({ phase: 'visiting', menuOpen: false, helpOpen: false, selectedId: null, lightbox: false }),
-  goHome: () => set({ phase: 'landing', menuOpen: false, helpOpen: false, selectedId: null, lightbox: false, nearId: null }),
-  select: (id) => set({ selectedId: id, lightbox: false, menuOpen: false, helpOpen: false, hoveredId: null }),
+  enter: () => set({ phase: 'visiting', mapOpen: false, ready: false, veil: false, cartOpen: false, nearId: null, hoveredId: null, burst: null, menuOpen: false, helpOpen: false, selectedId: null, lightbox: false }),
+  goHome: () => set({ phase: 'landing', mapOpen: false, ready: false, veil: false, cartOpen: false, hoveredId: null, menuOpen: false, helpOpen: false, selectedId: null, lightbox: false, nearId: null }),
+  select: (id) => set({ selectedId: id, mapOpen: false, cartOpen: false, lightbox: false, menuOpen: false, helpOpen: false, hoveredId: null }),
   setHovered: (id) => set({ hoveredId: id }),
   setNear: (id) => {
     if (get().nearId !== id) set({ nearId: id })
   },
   setLightbox: (v) => set({ lightbox: v }),
-  setMenu: (v) => set({ menuOpen: v, helpOpen: false }),
-  setHelp: (v) => set({ helpOpen: v, menuOpen: false }),
+  setMenu: (v) => set({ menuOpen: v, mapOpen: false, helpOpen: false }),
+  setHelp: (v) => set({ helpOpen: v, mapOpen: false, menuOpen: false }),
   setVeil: (v) => set({ veil: v }),
   dismissHint: () => set({ hintShown: true }),
   degrade: () => {

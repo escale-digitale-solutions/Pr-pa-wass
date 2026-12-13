@@ -1,4 +1,3 @@
-import { MeshReflectorMaterial } from '@react-three/drei'
 import { type ThreeEvent, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -7,9 +6,10 @@ import { useGallery } from '../store'
 import { controller } from './controller'
 import { type Box, HALL, PLINTH, ROOMS, ROT, SHELL_BOXES, SUN_DIR, WALLS, wallColorAt, wallSegments } from './layout'
 import type { Materials } from './materials'
-import { gradientTexture, marbleTexture } from './textures'
+import { Joinery, Daylight } from './Joinery'
+import { gradientTexture } from './textures'
 
-const WHITE = new THREE.Color('#f2efe9')
+const WHITE = new THREE.Color('#eee4d1')
 const WARM = new THREE.Color(1, 0.86, 0.66)
 const NORMALS = [[1, 0], [-1, 0], [0, 0], [0, 0], [0, 1], [0, -1]]
 
@@ -38,7 +38,10 @@ function boxGeometry(box: Box, uvScale = 0.5, tint = false, down?: THREE.Color):
     for (let i = 0; i < 4; i++) {
       const k = f * 4 + i
       uv.setXY(k, uv.getX(k) * su[f] * uvScale, uv.getY(k) * sv[f] * uvScale)
-      col.set([c.r, c.g, c.b], k * 3)
+      // Une même hauteur garde la même valeur sur un linteau et le mur qu’il prolonge.
+      const height = g.attributes.position.getY(k) < 0 ? box.min[1] : box.max[1]
+      const shade = f === 3 ? 0.88 : f === 2 ? 1 : 0.63 + 0.37 * Math.min(height / 5.3, 1)
+      col.set([c.r * shade, c.g * shade, c.b * shade], k * 3)
     }
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3))
@@ -126,6 +129,14 @@ function squareShell(): THREE.BufferGeometry {
       pan(-d, d, H, T, z, out, c)
       pan(d, e, H, T, z, out, c)
     }
+    // Les écoinçons de l’arche sont enduits comme le reste de la pièce.
+    const spring = H - d
+    for (let j = 0; j < 44; j++) {
+      const a0 = Math.PI * j / 44, a1 = Math.PI * (j + 1) / 44
+      const x0 = Math.cos(a0) * d, x1 = Math.cos(a1) * d
+      face([[x0, spring + Math.sin(a0) * d, -a], [x1, spring + Math.sin(a1) * d, -a],
+        [x1, H, -a], [x0, H, -a]], room)
+    }
     // tableaux du portail, sous-face du linteau, sous-face des murs au-dessus du joint creux
     face([[-d, P, -i], [-d, P, -a], [-d, H, -a], [-d, H, -i]], WHITE)
     face([[d, P, -a], [d, P, -i], [d, H, -i], [d, H, -a]], WHITE)
@@ -145,7 +156,7 @@ function squareShell(): THREE.BufferGeometry {
 /** Murs colorés, plafonds et joints creux : géométries fusionnées. */
 function Shell({ mats }: { mats: Materials }) {
   const shell = useMemo(() => {
-    // le hall est une antichambre sombre : son plafond prend la couleur de ses murs
+    // L’antichambre reprend le ton calcaire de la rotonde.
     const hall = new THREE.Color(ROOMS.find((r) => r.id === 'hall')!.color)
     return mergeGeometries([squareShell(), ...SHELL_BOXES.map((b) => boxGeometry(b, 0.5, true, b.min[1] === HALL.h ? hall : undefined))])!
   }, [])
@@ -229,9 +240,12 @@ function Rotunda({ mats }: { mats: Materials }) {
   const { inner, flat, gradUp, gradDown, ceilGlow } = useMemo(() => {
     const flat = mats.wall.clone()
     flat.vertexColors = false
-    flat.color.set('#f4f3f0')
+    flat.color.set('#f6eddb')
     const inner = flat.clone()
     inner.side = THREE.BackSide
+    inner.map = mats.stone.map!.clone()
+    inner.map.repeat.set(1.48, 1.63)
+    inner.color.set('#ffefd9')
     // halo de la gorge sur le plafond : anneau dont le dégradé suit le rayon
     const ring = new THREE.RingGeometry(4.85, ROT.r - 0.03, 96, 1)
     const p = ring.attributes.position
@@ -240,29 +254,25 @@ function Rotunda({ mats }: { mats: Materials }) {
     return { inner, flat, gradUp: gradientTexture(2.2), gradDown: gradientTexture(2.2, true), ceilGlow: ring }
   }, [mats])
   const m = 0.27 // les arcs s'arrêtent dans l'épaisseur des portails
-  const arcs = [0, 1, 2, 3].map((k) => [(k * Math.PI) / 2 + m, Math.PI / 2 - 2 * m] as const)
+  const [walls, shadow] = useMemo(() => {
+    const arcs = (r: number, h: number) => mergeGeometries([0, 1, 2, 3].map(k =>
+      new THREE.CylinderGeometry(r, r, h, 32, 1, true, k * Math.PI / 2 + m, Math.PI / 2 - 2 * m).translate(0, h / 2, 0)))!
+    return [arcs(ROT.r, ROT.h), arcs(ROT.r - 0.007, 0.95)]
+  }, [m])
   const glowColor = useMemo(() => new THREE.Color(1, 0.93, 0.82).multiplyScalar(0.2), [])
   return (
     <group>
-      {arcs.map(([start, len], k) => (
-        <group key={k}>
-          <mesh position-y={ROT.h / 2} material={inner} onClick={stop} onPointerOver={stop} onPointerMove={stop}>
-            <cylinderGeometry args={[ROT.r, ROT.r, ROT.h, 32, 1, true, start, len]} />
-          </mesh>
-          {/* occlusion douce au pied du mur courbe */}
-          <mesh position-y={0.3} renderOrder={1}>
-            <cylinderGeometry args={[ROT.r - 0.006, ROT.r - 0.006, 0.6, 32, 1, true, start, len]} />
-            <meshBasicMaterial color="#000000" alphaMap={gradDown} transparent opacity={0.13} depthWrite={false} side={THREE.BackSide} />
-          </mesh>
-        </group>
-      ))}
+      <mesh geometry={walls} material={inner} onClick={stop} onPointerOver={stop} onPointerMove={stop} />
+      <mesh geometry={shadow} renderOrder={1}>
+        <meshBasicMaterial color="#241306" alphaMap={gradDown} transparent opacity={0.29} depthWrite={false} side={THREE.BackSide} />
+      </mesh>
       <mesh rotation-x={Math.PI / 2} position-y={ROT.h} material={flat}>
         <ringGeometry args={[3, 6.4, 96]} />
       </mesh>
       <mesh position-y={ROT.h + 0.16} material={inner}>
         <cylinderGeometry args={[3, 3, 0.32, 96, 1, true]} />
       </mesh>
-      <mesh rotation-x={Math.PI / 2} position-y={ROT.h + 0.3}>
+      <mesh rotation-x={Math.PI / 2} position-y={ROT.h + 0.27}>
         <circleGeometry args={[3.02, 96]} />
         <meshBasicMaterial color={[2.7, 2.62, 2.5]} toneMapped={false} />
       </mesh>
@@ -278,7 +288,7 @@ function Rotunda({ mats }: { mats: Materials }) {
       <mesh geometry={ceilGlow} rotation-x={Math.PI / 2} position-y={ROT.h - 0.005} renderOrder={1}>
         <meshBasicMaterial map={gradUp} color={glowColor} blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
       </mesh>
-      {/* cercle de laiton incrusté dans le marbre, à l'aplomb de l'oculus */}
+      {/* Incrustation de laiton dans la pierre, à l’aplomb de la verrière. */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.003} material={mats.champagne} renderOrder={2}>
         <ringGeometry args={[2.96, 3, 128]} />
       </mesh>
@@ -286,44 +296,38 @@ function Rotunda({ mats }: { mats: Materials }) {
   )
 }
 
-/**
- * Le matériau réfléchissant de drei multiplie le reflet par la couleur du sol : sur un marbre noir,
- * seules les veines réfléchiraient. On ajoute donc le reflet par-dessus, dosé par l'angle de vue
- * (effet Fresnel) comme sur une pierre polie.
- */
-function polishedStone(mat: THREE.Material | null) {
-  const m = mat as (THREE.Material & { __polished?: boolean }) | null
-  if (!m || m.__polished) return
-  m.__polished = true
-  const base = m.onBeforeCompile.bind(m)
-  m.onBeforeCompile = (shader, renderer) => {
-    base(shader, renderer)
-    shader.fragmentShader = shader.fragmentShader.replace(
-      'diffuseColor.rgb = diffuseColor.rgb * ((1.0 - min(1.0, mirror)) + newMerge.rgb * mixStrength);',
-      `float nvPolish = saturate(dot(normalize(vViewPosition), normal));
-      totalEmissiveRadiance += newMerge.rgb * mixStrength * mix(0.08, 1.0, pow(1.0 - nvPolish, 3.2));`,
-    )
-  }
-  m.customProgramCacheKey = () => 'polished-stone'
-  m.needsUpdate = true
-}
-
-/** Sol en marbre noir veiné, poli, avec reflets de l'architecture et des œuvres. */
-function Floor() {
-  const quality = useGallery((s) => s.quality)
-  const gl = useThree((s) => s.gl)
-  const marble = useMemo(() => {
-    const t = marbleTexture(useGallery.getState().isTouch ? 512 : 2048)
-    t.repeat.set(28.8 / 4.2, 26.6 / 4.2)
-    t.anisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy())
-    return t
-  }, [gl])
+/** Pierre calcaire. Le dégradé d’occlusion est fixé par sommet, sans passe de réflexion. */
+function Floor({ mats }: { mats: Materials }) {
+  const invalidate = useThree((s) => s.invalidate)
+  const floor = useMemo(() => {
+    const plane = new THREE.PlaneGeometry(28.8, 26.6, 72, 67)
+    const p = plane.attributes.position
+    const colors = new Float32Array(p.count * 3)
+    const edges = ROOMS.flatMap(r => wallSegments(r, true))
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i)
+      const z = -p.getY(i) - 1.1
+      const radius = Math.hypot(x, z)
+      let nearest = 3
+      if (radius < 6.35 && Math.min(Math.abs(x), Math.abs(z)) > ROT.door) nearest = Math.abs(radius - ROT.r)
+      for (const e of edges) {
+        const dx = x - Math.max(e.ax, Math.min(e.bx, x))
+        const dz = z - Math.max(e.az, Math.min(e.bz, z))
+        nearest = Math.min(nearest, Math.sqrt(dx * dx + dz * dz))
+      }
+      const shade = (0.71 - 0.42 * Math.exp(-nearest * 2.4)) * (radius < 6.4 ? 1 + 0.11 * Math.max(0, 1 - radius / 6) : 1)
+      colors.set([shade, shade, shade], 3 * i)
+    }
+    plane.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+    return plane
+  }, [])
   const ring = useRef<THREE.Mesh>(null!)
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
     const st = useGallery.getState()
     ring.current.visible = st.phase === 'visiting' && !st.selectedId && e.pointerType === 'mouse'
     ring.current.position.set(e.point.x, 0.012, e.point.z)
+    if (ring.current.visible) invalidate()
   }
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
@@ -334,26 +338,11 @@ function Floor() {
   }
   return (
     <group>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, -1.1]} onClick={onClick} onPointerMove={onMove} onPointerOut={() => (ring.current.visible = false)}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0, -1.1]} geometry={floor} material={mats.limestone} />
+      {/* Surface de pointage sans tessellation, évite de tester les milliers de triangles du dallage. */}
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0, -1.1]} visible={false} onClick={onClick} onPointerMove={onMove}
+        onPointerOut={() => { ring.current.visible = false; invalidate() }}>
         <planeGeometry args={[28.8, 26.6]} />
-        {quality === 'low' ? (
-          <meshStandardMaterial map={marble} roughness={0.2} metalness={0} envMapIntensity={0.8} />
-        ) : (
-          <MeshReflectorMaterial
-            ref={polishedStone}
-            map={marble}
-            resolution={1024}
-            blur={[700, 300]}
-            mixBlur={1}
-            mixStrength={0.52}
-            mixContrast={1}
-            mirror={0}
-            depthScale={0}
-            roughness={1}
-            metalness={0}
-            color="#ffffff"
-          />
-        )}
       </mesh>
       <mesh ref={ring} rotation-x={-Math.PI / 2} visible={false} renderOrder={5}>
         <ringGeometry args={[0.17, 0.2, 48]} />
@@ -366,10 +355,10 @@ function Floor() {
 /** Tache de soleil au sol du hall : les vitrages de la façade projetés selon la direction du soleil. */
 function SunPatch() {
   const tex = useMemo(() => {
-    const PX = 100 // pixels par mètre ; la texture couvre x ∈ [-5, 5], z ∈ [5, 12]
+    const PX = 48 // pixels par mètre ; la texture couvre x ∈ [-5, 5], z ∈ [5, 12]
     const c = document.createElement('canvas')
-    c.width = 1000
-    c.height = 700
+    c.width = 10 * PX
+    c.height = 7 * PX
     const ctx = c.getContext('2d')!
     ctx.fillStyle = '#000'
     ctx.fillRect(0, 0, c.width, c.height)
@@ -378,7 +367,7 @@ function SunPatch() {
     const P = (x: number, y: number): [number, number] => [(x + kx * y + 5) * PX, (HALL.z1 + kz * y - 5) * PX]
     ctx.fillStyle = '#fff'
     ctx.shadowColor = '#fff'
-    ctx.shadowBlur = 9
+    ctx.shadowBlur = 3
     const step = (HALL.x1 - HALL.x0) / 6
     for (let i = 0; i < 6; i++)
       for (const [y0, y1] of [[0.07, 3.02], [3.08, HALL.h - 0.14]]) {
@@ -400,7 +389,7 @@ function SunPatch() {
   return (
     <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 8.5]} renderOrder={3}>
       <planeGeometry args={[10, 7]} />
-      <meshBasicMaterial map={tex} color={[0.13, 0.11, 0.08]} blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial alphaMap={tex} color="#ffdea9" opacity={0.14} blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   )
 }
@@ -509,7 +498,7 @@ function Exterior({ mats }: { mats: Materials }) {
   return (
     <group>
       <mesh>
-        <sphereGeometry args={[150, 32, 20]} />
+        <sphereGeometry args={[64, 32, 20]} />
         <shaderMaterial side={THREE.BackSide} depthWrite={false} vertexShader={skyVertex} fragmentShader={skyFragment} uniforms={{ uSun: { value: sun } }} toneMapped={false} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.03, 0]} material={mats.terrace}>
@@ -526,7 +515,9 @@ export function Architecture({ mats }: { mats: Materials }) {
       <Shell mats={mats} />
       <Trims />
       <Rotunda mats={mats} />
-      <Floor />
+      <Floor mats={mats} />
+      <Joinery mats={mats} />
+      <Daylight />
       <SunPatch />
       <Facade mats={mats} />
       <CeilingDetails mats={mats} />

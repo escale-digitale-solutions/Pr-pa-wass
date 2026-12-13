@@ -15,8 +15,9 @@ export default function Effects() {
         aoRadius={0.9}
         distanceFalloff={0.7}
         intensity={2}
-        aoSamples={16}
-        denoiseSamples={8}
+        halfRes
+        aoSamples={8}
+        denoiseSamples={4}
         denoiseRadius={10}
         color="#1c140c"
       />
@@ -26,4 +27,3 @@ export default function Effects() {
     </EffectComposer>
   )
 }
-

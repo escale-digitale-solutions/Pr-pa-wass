@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 600 800">
+  <title>L’escalier du soir</title>
+  <defs>
+    <pattern id="grain" width="31" height="29" patternUnits="userSpaceOnUse">
+      <path d="M2 5h4m-3 9h3m7-8h4m-5 15h2m7-5h1m-4 9h6M29 9h2" stroke="#ffe0bd" stroke-opacity=".35"/>
+      <path d="M2 19h5m5-6h2m6-11h3M5 25h4m14-14h5m-3 12h3" stroke="#321e38" stroke-opacity=".3"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="12" patternTransform="rotate(42)" patternUnits="userSpaceOnUse">
+      <path d="M0 0v12" stroke="#f1c378" stroke-width="2"/>
+    </pattern>
+    <clipPath id="crop"><path d="M30 30h540v740H30z"/></clipPath>
+  </defs>
+  <rect width="600" height="800" fill="#f6e8d1"/>
+  <g clip-path="url(#crop)">
+    <path fill="#252946" d="M0 0h600v800H0z"/>
+    <circle cx="386" cy="173" r="93" fill="#edb65f"/>
+    <path d="M0 0H212V423H0" fill="#ae4933"/>
+    <path d="M0 0H212V423H0" fill="url(#hatch)"/>
+    <path d="M80 194L328 315V800H80" fill="#f1be89"/>
+    <path d="M81 194L17 272V799H81" fill="#d75f43"/>
+    <path d="M158 519V337C158 267 237 307 237 379V540" fill="#38203d"/>
+    <path d="M186 518V363C186 335 207 325 222 334Q238 348 237 377V540" fill="#923736"/>
+    <path d="M600 130L246 333V800H600" fill="#e97555"/>
+    <path d="M260 562L294 496V397H345V363H396V329H447V295H498V261H549V227H600V612" fill="#f4c985"/>
+    <path d="M273 763V466H327V433H381V400H435V367H489V334H543V301H597V800" fill="#832e39"/>
+    <path d="M0 517L461 346L254 523L0 612" fill="#e7a953"/>
+    <path d="M0 704V611H58V574H116V537H174V500H232V463H290V426H348V389H406V352H464V315H522V278H600V800H0" fill="#261931"/>
+    <path d="M0 682L326 546L525 657V803H0" fill="#be4632"/>
+    <path d="M600 446L349 588V800H600" fill="#ee9558"/>
+    <path d="M400 812V644C400 554 540 483 540 586V812" fill="#522043"/>
+    <path fill="url(#grain)" d="M0 0h600v800H0z"/>
+  </g>
+</svg>
