@@ -10,7 +10,7 @@ import { Player } from './Player'
 import { Headset, useHeadset } from './Headset'
 import { TextureLoader } from 'three'
 import { MATERIAL_TEXTURES } from './assets'
-import { places, startRoom, type Entry } from '../visit'
+import { roomView, startRoom, type Entry } from '../visit'
 import { EYE } from './layout'
 
 const Effects = lazy(() => import('./Effects'))
@@ -86,7 +86,7 @@ function pixelRatio(touch: boolean, quality: Quality, scale: number) {
 }
 
 export function Experience({ entry = {} }: { entry?: Entry }) {
-  const start = places[startRoom(entry)].view
+  const [start] = useState(() => roomView(startRoom(entry)))
   const quality = useGallery((s) => s.quality)
   const isTouch = useGallery((s) => s.isTouch)
   const ready = useGallery((s) => s.ready)

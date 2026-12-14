@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ARTWORKS, byId } from '../data/artworks'
 import { controller } from '../scene/controller'
 import { joystick, lookStick, useGallery } from '../store'
-import { places, roomOf, routes, type Entry, type Place } from '../visit'
+import { places, roomOf, roomView, routes, type Entry, type Place } from '../visit'
 import { Glyph } from './Glyph'
 import { Plan } from './Plan'
 import { HeadsetButton } from './HeadsetButton'
@@ -49,7 +49,7 @@ export function Hud({ entry }: { entry: Entry }) {
   const go = (place: Place, index?: number, next = 0) => {
     dismissHint()
     setMap(false)
-    if (controller.goTo(places[place].view, undefined, instant)) {
+    if (controller.goTo(roomView(place), undefined, instant)) {
       setTour(index)
       setStep(next)
     } else setMap(true)
@@ -68,7 +68,7 @@ export function Hud({ entry }: { entry: Entry }) {
         <nav className="hud__actions" aria-label="Visite">
           <button className="map-btn" aria-label="Plan de la galerie" onClick={() => setMap(true)}><Glyph name="map" size={18}/> Plan</button>
           <button className="map-btn" aria-label="Œuvres" onClick={() => setMenu(true)}><Glyph name="grid" size={16}/> <span>Œuvres</span></button>
-          <button className="icon-btn cart-btn" onClick={() => setCart(true)} aria-label={'Panier, ' + count + ' articles'} title="Panier">
+          <button className="icon-btn cart-btn" onClick={() => setCart(true)} aria-label={'Panier, ' + count + (count === 1 ? ' article' : ' articles')} title="Panier">
             <Glyph name="bag" size={18}/>{count > 0 && <span className="cart-btn__badge">{count}</span>}
           </button>
           <button className="icon-btn" onClick={() => setHelp(true)} aria-label="Aide aux commandes" title="Aide"><Glyph name="help" /></button>

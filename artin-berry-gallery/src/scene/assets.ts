@@ -1,5 +1,5 @@
 import { ARTWORKS, POSES, asset, type Artwork } from '../data/artworks'
-import { places, startRoom, type Entry } from '../visit'
+import { roomView, startRoom, type Entry } from '../visit'
 import { useGallery } from '../store'
 
 const oak = useGallery.getState().isTouch ? 'textures/oak-mobile.webp' : 'textures/oak_diff.jpg'
@@ -43,7 +43,7 @@ export function prepareSceneImages(entry: Entry) {
   MATERIAL_TEXTURES.forEach(requestImage)
   const room = startRoom(entry)
   if (room === 'hall') LOGO_TEXTURES.forEach(requestImage)
-  const { x, z, yaw } = places[room].view
+  const { x, z, yaw } = roomView(room)
   const fx = -Math.sin(yaw)
   const fz = -Math.cos(yaw)
   // Les deux œuvres les plus en vue peuvent ainsi être prêtes à la première image.

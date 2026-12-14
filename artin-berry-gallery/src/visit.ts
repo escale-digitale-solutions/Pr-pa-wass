@@ -1,6 +1,6 @@
 import { START, type Viewpoint } from './scene/controller'
-import { ROOMS } from './scene/layout'
-import { ARTWORKS, byId } from './data/artworks'
+import { ROOMS, TABLET } from './scene/layout'
+import { ARTWORKS, byId, POSES } from './data/artworks'
 
 export const places = {
   rot: { name: 'La Rotonde', view: START, color: '#b3a68e' },
@@ -16,6 +16,30 @@ export const placeIds = Object.keys(places) as Place[]
 export const roomOf = ({ x, z }: Viewpoint) =>
   (ROOMS.find(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1)?.id ?? 'rot') as Place
 export const roomWorks = (id: Place) => ARTWORKS.filter(a => a.placement.wall.startsWith(id + '-'))
+
+// En portrait, les deux cadres du mur de fond sortent du champ.
+// Reprendre le tableau de la couverture et garder son cartel à droite.
+const portraitArt: Partial<Record<Place, string>> = {
+  terra: 'klee-senecio', nuit: 'van-gogh-printemps', ocre: 'matisse-paysage-marocain',
+}
+
+export function roomView(id: Place, aspect = window.innerWidth / window.innerHeight): Required<Viewpoint> {
+  const view = places[id].view
+  const featured = portraitArt[id]
+  if (!featured || aspect >= 1) return view
+  const art = byId(featured) ?? roomWorks(id)[0]
+  if (!art) return view
+  const p = POSES[art.id]
+  const offset = (TABLET.gap + TABLET.w) / 2
+  // Reculer un peu sur les écrans très étroits, sans traverser les bancs.
+  const distance = Math.min(4.5, Math.max(3.65, (art.display.width + 2 * offset + .25) / (1.5 * aspect)))
+  return {
+    x: p.x + p.nx * distance + p.nz * offset,
+    z: p.z + p.nz * distance - p.nx * offset,
+    yaw: p.rotY,
+    pitch: .02,
+  }
+}
 
 export const routes: { name: string; stops: Place[]; intro: string; cover: string }[] = [
   { name: 'Le grand tour', stops: ['rot', 'terra', 'sauge', 'nuit', 'rose', 'ocre', 'hall'],

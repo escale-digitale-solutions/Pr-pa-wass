@@ -8,7 +8,7 @@ globalThis.window = { location, matchMedia: () => ({ matches: true }) }
 globalThis.document = { hidden: false }
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } })
 try {
-  const { places, routes, roomWorks, startRoom } = await vite.ssrLoadModule('/src/visit.ts')
+  const { places, routes, roomWorks, roomView, startRoom } = await vite.ssrLoadModule('/src/visit.ts')
   const { ARTWORKS, POSES } = await vite.ssrLoadModule('/src/data/artworks.ts')
   const { clearLine, findPath, pathLength } = await vite.ssrLoadModule('/src/scene/nav.ts')
   const { advance, directionAhead, roundCorners } = await vite.ssrLoadModule('/src/scene/cameraPath.ts')
@@ -42,8 +42,29 @@ try {
     assert.ok(findPath(places.rot.view, point), a.id)
   }
   let trips = 0
-  for (const { view: start } of Object.values(places)) {
-    for (const { view: end } of Object.values(places)) {
+  for (const id of Object.keys(places)) assert.equal(roomView(id, 1.6), places[id].view)
+  for (const [id, art] of Object.entries({
+    terra: 'klee-senecio', nuit: 'van-gogh-printemps', ocre: 'matisse-paysage-marocain',
+  })) {
+    for (const aspect of [0.38, 390/844, 0.75]) {
+      const v = roomView(id, aspect)
+      const p = POSES[art]
+      const dx = p.x - v.x, dz = p.z - v.z
+      const depth = -dx * Math.sin(v.yaw) - dz * Math.cos(v.yaw)
+      const center = dx * Math.cos(v.yaw) - dz * Math.sin(v.yaw)
+      const width = ARTWORKS.find(a => a.id === art).display.width
+      const halfView = depth * Math.tan(38 * Math.PI / 180) * aspect
+      assert.ok(center - width / 2 > -halfView && center + width / 2 + .6 < halfView, art)
+    }
+  }
+  // Inclure les deux orientations et les changements de format entre deux étapes.
+  const views = Object.keys(places).map(id => roomView(id, 1.6))
+  for (const ratio of [.38, 390/844]) for (const id of Object.keys(places)) {
+    const view = roomView(id, ratio)
+    if (!views.some(v => v.x === view.x && v.z === view.z)) views.push(view)
+  }
+  for (const start of views) {
+    for (const end of views) {
       const path = findPath(start, end)
       assert.ok(path)
       const curve = roundCorners(start, path)

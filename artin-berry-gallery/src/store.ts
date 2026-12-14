@@ -15,6 +15,7 @@ interface GalleryState {
   /** œuvre survolée / à proximité (légende discrète) */
   hoveredId: string | null
   nearId: string | null
+  detailId: string | null
   lightbox: boolean
   mapOpen: boolean
   setMap: (v: boolean) => void
@@ -31,7 +32,7 @@ interface GalleryState {
   goHome: () => void
   select: (id: string | null) => void
   setHovered: (id: string | null) => void
-  setNear: (id: string | null) => void
+  setNear: (id: string | null, detailed?: boolean) => void
   setLightbox: (v: boolean) => void
   setMenu: (v: boolean) => void
   setHelp: (v: boolean) => void
@@ -95,6 +96,7 @@ export const useGallery = create<GalleryState>((set, get) => ({
   selectedId: null,
   hoveredId: null,
   nearId: null,
+  detailId: null,
   lightbox: false,
   mapOpen: false,
   setMap: (v) => set({ mapOpen: v, menuOpen: false, helpOpen: false, cartOpen: false }),
@@ -106,12 +108,13 @@ export const useGallery = create<GalleryState>((set, get) => ({
   qualityLocked: !isTouch && !!forced && ['low', 'medium', 'high'].includes(forced),
   isTouch,
   setReady: () => set({ ready: true }),
-  enter: () => set({ phase: 'visiting', mapOpen: false, ready: false, veil: false, cartOpen: false, nearId: null, hoveredId: null, burst: null, menuOpen: false, helpOpen: false, selectedId: null, lightbox: false }),
-  goHome: () => set({ phase: 'landing', mapOpen: false, ready: false, veil: false, cartOpen: false, hoveredId: null, menuOpen: false, helpOpen: false, selectedId: null, lightbox: false, nearId: null }),
+  enter: () => set({ phase: 'visiting', mapOpen: false, ready: false, veil: false, cartOpen: false, nearId: null, detailId: null, hoveredId: null, burst: null, menuOpen: false, helpOpen: false, selectedId: null, lightbox: false }),
+  goHome: () => set({ phase: 'landing', mapOpen: false, ready: false, veil: false, cartOpen: false, hoveredId: null, menuOpen: false, helpOpen: false, selectedId: null, lightbox: false, nearId: null, detailId: null }),
   select: (id) => set({ selectedId: id, mapOpen: false, cartOpen: false, lightbox: false, menuOpen: false, helpOpen: false, hoveredId: null }),
   setHovered: (id) => set({ hoveredId: id }),
-  setNear: (id) => {
-    if (get().nearId !== id) set({ nearId: id })
+  setNear: (id, detailed = true) => {
+    const detailId = detailed ? id : null
+    if (get().nearId !== id || get().detailId !== detailId) set({ nearId: id, detailId })
   },
   setLightbox: (v) => set({ lightbox: v }),
   setMenu: (v) => set({ menuOpen: v, mapOpen: false, helpOpen: false }),

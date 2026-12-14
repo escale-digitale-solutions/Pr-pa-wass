@@ -154,7 +154,7 @@ function usePanelTexture(a: Artwork, inCart: boolean) {
  * reste disponible dans la visionneuse sans jamais charger les originaux dans WebGL.
  */
 function useDetail(a: Artwork) {
-  const active = useGallery((s) => (s.selectedId ?? s.nearId) === a.id)
+  const active = useGallery((s) => (s.selectedId ?? s.detailId) === a.id)
   const invalidate = useThree((s) => s.invalidate)
   const [detail, setDetail] = useState<THREE.Texture | null>(null)
   useEffect(() => {

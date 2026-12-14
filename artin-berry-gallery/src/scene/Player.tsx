@@ -461,7 +461,19 @@ export function Player({ start, onScale }: { start: Required<Viewpoint>; onScale
     s.nearTimer -= dt
     if (s.nearTimer <= 0 || !moving) {
       s.nearTimer = 0.15
-      st.setNear(locked ? null : nearbyArtwork(s.x, s.z, s.yaw))
+      const near = locked ? null : nearbyArtwork(s.x, s.z, s.yaw)
+      // La légende reste accessible à distance. Sur tactile, garder l’aperçu
+      // tant que sa définition suffit pour la taille à l'écran.
+      let detailed = true
+      if (near && st.isTouch) {
+        const p = POSES[near]
+        const d = Math.hypot(s.x - p.x, s.z - p.z)
+        const height = byId(near)!.display.height
+        const pixels = height * gl.domElement.height / (2 * Math.tan(degToRad(camera.fov / 2)) * d)
+        // Hystérésis pour éviter de recharger l’image à chaque petit pas.
+        detailed = pixels > (st.detailId === near ? 305 : 380)
+      }
+      st.setNear(near, detailed)
     }
     s.budget.sample(delta, moving, onScale)
     if (moving) invalidate()
