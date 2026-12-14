@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="640" viewBox="0 0 640 800">
+  <title>Le delta</title>
+  <defs>
+    <pattern id="silt" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-23)">
+      <path d="M0 0V14M6 2v10" stroke="#183735" stroke-width="2"/>
+    </pattern>
+    <pattern id="seed" width="41" height="33" patternUnits="userSpaceOnUse">
+      <path d="M1 5h4m8 13h3m17-8h4M8 28h3m8-24h5m5 17h2m-8 9h4M39 1h2" stroke="#f8eaca" stroke-opacity=".36"/>
+      <path d="M6 21h2M4 13h3m16 0h6M33 25h5M15 9h3" stroke="#1b433c" stroke-opacity=".34"/>
+    </pattern>
+    <clipPath id="crop"><path d="M30 30h580v740H30z"/></clipPath>
+  </defs>
+  <path fill="#eee7d2" d="M0 0h640v800H0z"/>
+  <g clip-path="url(#crop)">
+    <path fill="#143d46" d="M0 0h640v800H0z"/>
+    <ellipse cx="437" cy="213" rx="151" ry="152" fill="#e3aa42"/>
+    <path d="M0 107Q193 29 284 182T606 310L640 0H0" fill="#8bb088"/>
+    <path d="M249-2C364 142 30 188 85 315C134 425 232 318 348 299C441 286 443 392 563 334" fill="none" stroke="#f0e2bc" stroke-width="24"/>
+    <path d="M632 293C394 498 348 216 201 437Q148 510 14 491V827H650" fill="#699f88"/>
+    <path d="M0 610C157 550 171 466 280 450S465 586 581 452L644 409V820H0" fill="#d76035"/>
+    <path d="M0 730C122 660 182 501 317 510C395 512 448 625 644 496V820H0" fill="url(#silt)"/>
+    <path d="M268-15C428 163 156 203 207 257C269 323 596 218 578 352C556 518 314 349 232 523C192 607 290 716 255 833" fill="none" stroke="#f0e2bc" stroke-width="35"/>
+    <path d="M575 342C589 468 458 513 465 637L532 849M467 596C441 613 346 659 366 841M245 545C254 501 160 572 141 647L-15 692M257 304C137 269 101 430 3 392" fill="none" stroke="#f0e2bc" stroke-width="12"/>
+    <path fill="#183633" d="M44 798q111-166 155-153l-50 153M309 798q-17-87 83-145-58 43-34 145M493 797q14-113 147-173v176"/>
+    <path fill="url(#seed)" d="M0 0h640v800H0z"/>
+  </g>
+</svg>

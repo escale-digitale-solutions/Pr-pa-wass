@@ -7,7 +7,7 @@ export function Cart() {
   const open = useGallery((s) => s.cartOpen)
   const cart = useGallery((s) => s.cart)
   const { setCart, setQty, clearCart } = useGallery.getState()
-  const lines = ARTWORKS.filter((a) => cart[a.id] > 0)
+  const lines = !open ? [] : ARTWORKS.filter((a) => a.price != null && cart[a.id] > 0)
   const total = lines.reduce((sum, a) => sum + (a.price ?? 0) * cart[a.id], 0)
   const tab = open ? 0 : -1
   return (
@@ -21,12 +21,12 @@ export function Cart() {
         </div>
         <div className="menu__scroll">
           {lines.length === 0 ? (
-            <p className="cart__empty">Votre panier est vide. Dans la galerie, utilisez le bouton « Ajouter au panier » de la tablette de verre placée à côté de chaque œuvre.</p>
+            <p className="cart__empty">Votre panier est vide. Ouvrez une fiche pour ajouter une œuvre disponible à la vente.</p>
           ) : (
             <ul className="menu__list cart__list">
               {lines.map((a) => (
                 <li key={a.id}>
-                  <img src={asset(a.image)} alt="" />
+                  <img src={asset(a.imagePreview ?? a.image)} alt="" />
                   <span className="cart__info">
                     <em>{a.title}</em>
                     <small>{[a.artist, a.dimensions].filter(Boolean).join(' · ')}</small>

@@ -1,22 +1,66 @@
-import { PerformanceMonitor } from '@react-three/drei'
-import { Canvas } from '@react-three/fiber'
-import { Bloom, EffectComposer, N8AO, SMAA, Vignette } from '@react-three/postprocessing'
-import { Suspense, useEffect, useState } from 'react'
-import { useGallery } from '../store'
+import { Canvas, events, useFrame, useLoader } from '@react-three/fiber'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useGallery, type Quality } from '../store'
 import { Architecture } from './Architecture'
 import { Artworks } from './Artworks'
 import { Furniture } from './Furniture'
 import { Lighting } from './Lighting'
 import { useMaterials } from './materials'
 import { Player } from './Player'
+import { Headset, useHeadset } from './Headset'
+import { TextureLoader } from 'three'
+import { MATERIAL_TEXTURES } from './assets'
+import { roomView, startRoom, type Entry } from '../visit'
+import { EYE } from './layout'
 
+const Effects = lazy(() => import('./Effects'))
+useLoader.preload(TextureLoader, MATERIAL_TEXTURES)
+
+// Les déplacements du doigt pilotent directement le regard via Player.
+// Inutile de lancer un rayon sur tous les tableaux pour un survol tactile.
+const sceneEvents: typeof events = (store) => {
+  const manager = events(store)
+  if (manager.handlers) {
+    const hover = manager.handlers.onPointerMove
+    manager.handlers.onPointerMove = event => {
+      if ((event as PointerEvent).pointerType !== 'touch') hover(event)
+    }
+  }
+  return manager
+}
+
+// Le contenu « fallback » du canvas est monté même si WebGL fonctionne.
+// Écouter les erreurs dès la création, avant de charger les composants 3D.
+function guardWebGL(canvas: HTMLCanvasElement | null) {
+  if (!canvas) return
+  let failed = false
+  const fail = (event: Event) => {
+    event.preventDefault()
+    if (failed) return
+    failed = true
+    queueMicrotask(() => {
+      if (canvas.isConnected) window.dispatchEvent(new Event('gallery-render-failed'))
+    })
+  }
+  canvas.addEventListener('webglcontextcreationerror', fail)
+  canvas.addEventListener('webglcontextlost', fail)
+  return () => {
+    canvas.removeEventListener('webglcontextcreationerror', fail)
+    canvas.removeEventListener('webglcontextlost', fail)
+  }
+}
+
+/** La scène est prête après sa première image réelle, même si les shaders sont longs à compiler. */
 function Ready() {
-  const setReady = useGallery((s) => s.setReady)
-  useEffect(() => {
-    // laisse le temps à la première image (compilation des shaders) de s'afficher
-    const id = window.setTimeout(setReady, 350)
-    return () => window.clearTimeout(id)
-  }, [setReady])
+  const pending = useRef<number | null>(null)
+  useFrame(() => {
+    if (pending.current !== null || useGallery.getState().ready) return
+    pending.current = requestAnimationFrame(() => useGallery.getState().setReady())
+  })
+  useEffect(() => () => {
+    if (pending.current !== null) cancelAnimationFrame(pending.current)
+    pending.current = null
+  }, [])
   return null
 }
 
@@ -33,69 +77,58 @@ function Scene() {
   )
 }
 
-/** Qualité « Haute » : occlusion ambiante et halo des sources lumineuses, en plus du rendu direct. */
-function Effects() {
-  return (
-    <EffectComposer multisampling={0} enableNormalPass={false}>
-      <N8AO
-        ref={(pass: { autoDetectTransparency: boolean; configuration: { transparencyAware: boolean } } | null) => {
-          // les halos et ombres « peints » sont des surfaces transparentes : sans ce réglage,
-          // l'occlusion s'interromprait net à leur bord
-          if (!pass) return
-          pass.autoDetectTransparency = false
-          pass.configuration.transparencyAware = false
-        }}
-        aoRadius={0.9}
-        distanceFalloff={0.7}
-        intensity={2}
-        aoSamples={16}
-        denoiseSamples={8}
-        denoiseRadius={10}
-        color="#1c140c"
-      />
-      <Bloom mipmapBlur luminanceThreshold={1.05} luminanceSmoothing={0.2} intensity={0.32} radius={0.72} />
-      <SMAA />
-      <Vignette offset={0.22} darkness={0.32} />
-    </EffectComposer>
-  )
+/** Coût borné aussi sur une tablette haute définition ou un écran externe 4K. */
+function pixelRatio(touch: boolean, quality: Quality, scale: number) {
+  const budget = touch ? 760_000 : quality === 'low' ? 1_450_000 : 2_500_000
+  const area = Math.max(1, window.innerWidth * window.innerHeight)
+  const cap = touch || quality === 'low' ? 1 : 1.5
+  return Math.min(window.devicePixelRatio || 1, cap, Math.sqrt(budget / area)) * scale
 }
 
-/**
- * Netteté : l'image est calculée à la résolution de l'écran (jusqu'à 2,5 fois sa définition logique
- * sur téléphone), avec lissage matériel des contours. Aucune correction de tons : les œuvres
- * s'affichent avec leurs couleurs d'origine.
- */
-export function Experience() {
+export function Experience({ entry = {} }: { entry?: Entry }) {
+  const [start] = useState(() => roomView(startRoom(entry)))
   const quality = useGallery((s) => s.quality)
-  const degrade = useGallery((s) => s.degrade)
   const isTouch = useGallery((s) => s.isTouch)
-  // la netteté passe avant les effets : même au palier « Légère », un téléphone garde une image fine
-  const cap = isTouch ? (quality === 'medium' ? 2.5 : 2) : quality === 'low' ? 1.5 : 2
-  const dpr = Math.min(window.devicePixelRatio || 1, cap)
-  // l'adaptation automatique ne démarre qu'une fois la scène chargée et stabilisée
   const ready = useGallery((s) => s.ready)
-  const locked = useGallery((s) => s.qualityLocked)
-  const [monitor, setMonitor] = useState(false)
+  const immersive = useHeadset((s) => s.status === 'opening' || s.status === 'active')
+  const [visible, setVisible] = useState(!document.hidden)
+  const [scale, setScale] = useState(1)
+  const [dpr, setDpr] = useState(() => pixelRatio(isTouch, quality, scale))
   useEffect(() => {
-    if (!ready) return
-    const id = window.setTimeout(() => setMonitor(true), 4000)
-    return () => window.clearTimeout(id)
-  }, [ready])
+    const update = () => setVisible(!document.hidden)
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [])
+  useEffect(() => {
+    const resize = () => setDpr(pixelRatio(isTouch, quality, scale))
+    resize()
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [quality, isTouch, scale])
   return (
     <Canvas
+      ref={guardWebGL}
+      events={sceneEvents}
       className="gallery-canvas"
       flat
+      fallback={<p>La visite 3D est indisponible. Utilisez le bouton Retour au catalogue.</p>}
+      // Fiber suit les images de la session XR en mode demand, même si le document est masqué.
+      frameloop={visible || immersive ? 'demand' : 'never'}
       dpr={dpr}
-      gl={{ antialias: true, powerPreference: 'high-performance', stencil: false }}
-      camera={{ fov: 58, near: 0.08, far: 320, position: [2.5, 1.62, 11.2] }}
+      gl={{ antialias: !isTouch, powerPreference: isTouch ? 'low-power' : 'default', stencil: false }}
+      camera={{ fov: 62, near: 0.08, far: 100, position: [start.x, EYE, start.z] }}
     >
       <color attach="background" args={['#e9e6e0']} />
       <Suspense fallback={null}>
         <Scene />
       </Suspense>
-      <Player />
-      {quality === 'high' && <Effects />}
-      {monitor && !locked && <PerformanceMonitor ms={300} iterations={8} threshold={0.7} bounds={() => [30, 120]} onDecline={degrade} />}
+      <Player start={start} onScale={setScale} />
+      {ready && <Headset />}
+      {ready && !immersive && !isTouch && quality === 'high' && (
+        <Suspense fallback={null}>
+          <Effects />
+        </Suspense>
+      )}
     </Canvas>
   )
 }

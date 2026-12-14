@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="512" viewBox="0 0 800 640">
+  <title>L’île flottante</title>
+  <defs>
+    <pattern id="wash" width="49" height="27" patternUnits="userSpaceOnUse">
+      <path d="M1 4h3m12 6h2m5-7h4m-9 12h1m17 2h3M3 19h8m19 5h4M8 24h3M46 9h3M30 11h4" stroke="#f8efdc" stroke-opacity=".27"/>
+      <path d="M1 10h4m15-3h1m9-7h1m11 24h5M8 17h3m13 5h4M32 6h2" stroke="#0f303b" stroke-opacity=".2"/>
+    </pattern>
+    <pattern id="water" width="46" height="12" patternUnits="userSpaceOnUse">
+      <path d="M-1 6Q10 1 23 6T47 6" fill="none" stroke="#fbf4df" stroke-width="1.7"/>
+    </pattern>
+    <clipPath id="crop"><path d="M36 36h728v568H36z"/></clipPath>
+  </defs>
+  <rect width="800" height="640" fill="#f3eddd"/>
+  <g clip-path="url(#crop)">
+    <path d="M0 0h800v640H0z" fill="#c6d6c3"/>
+    <circle cx="552" cy="230" r="152" fill="#d85331"/>
+    <path d="M36 226Q129 205 240 235T454 249Q593 199 764 244V630H36" fill="#f0ddba"/>
+    <path d="M0 277Q169 300 288 267C400 236 520 293 612 265L800 254V640H0" fill="#4a8f88"/>
+    <path d="M0 307c184 26 345-36 504 3s130 34 296 13v319H0" fill="url(#water)" opacity=".72"/>
+    <path d="M536 269l-29 46 66 8-54 15 15 12-61 8 146 12-76 9 23 7-108 18 174 16-123 10 54 18-88 3 114 12-114 21 86 8-21 26 39-2 19-30-63-7 82-22-48-15 76-20-94-16 67-8-92-29 54-18-15-9 31-23-40-7 25-42z" fill="#eebb68"/>
+    <path d="M-3 408C141 349 72 249 228 219C298 206 351 248 414 319C454 365 470 362 502 391Q369 413 232 402T0 449" fill="#193e42"/>
+    <path d="M29 379C172 319 104 239 223 218C175 270 285 261 301 348C232 302 244 409 29 379" fill="#2f6350"/>
+    <g fill="#203d35">
+      <path d="M196 239c-16-33-10-138 2-150 16 31 16 118-2 150m36-16c-12-47-10-105 0-122 17 42 13 78 0 122m32 4c-9-33-8-88 3-99 10 27 9 76-3 99m-104 25c-12-26-12-72-1-110 13 22 17 65 1 110"/>
+    </g>
+    <path d="M-15 619V508C95 464 228 510 309 556C416 609 517 538 636 506Q713 482 795 491V639" fill="#183f42"/>
+    <path d="M355 153q19-7 30 1 10-13 25-11m-97 35q14-5 24 1 7-9 20-8" fill="none" stroke="#173d39" stroke-width="3"/>
+    <path d="M0 0h800v640H0z" fill="url(#wash)"/>
+  </g>
+</svg>

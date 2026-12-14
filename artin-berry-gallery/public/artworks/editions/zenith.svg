@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="576" viewBox="0 0 720 720">
+  <title>Zénith</title>
+  <defs>
+    <pattern id="rays" width="12" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <path d="M1 0v10m4-8v6" stroke="#f4d9b2" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="grain" width="33" height="37" patternUnits="userSpaceOnUse">
+      <path d="M2 5h4m-3 9h3m7-8h4m-5 15h2m7-5h1m-4 9h6m-2-14h4M29 9h4M4 33h12" stroke="#f1ddc2" stroke-opacity=".35"/>
+      <path d="M2 19h5m5-6h2m6-11h3M5 25h4m14-14h5m-8 22h3m3-12h5" stroke="#763c2a" stroke-opacity=".25"/>
+    </pattern>
+    <clipPath id="crop"><path d="M32 32h656v656H32z"/></clipPath>
+  </defs>
+  <rect width="720" height="720" fill="#f3e7d2"/>
+  <g clip-path="url(#crop)">
+    <path d="M0 0h720v720H0z" fill="#efb177"/>
+    <path d="M0 0h720v720H0z" fill="url(#rays)"/>
+    <circle cx="360" cy="362" r="290" fill="#f7dec0"/>
+    <path d="M35 678A325 325 0 0 1 685 678V720H35" fill="#b53f38"/>
+    <circle cx="360" cy="356" r="204" fill="#e85727"/>
+    <path d="M158 677A202 322 0 0 1 562 677V720H158" fill="#50223d"/>
+    <path d="M186 359A174 174 0 0 1 534 359Z" fill="#ffb434"/>
+    <path d="M216 360A144 144 0 0 1 504 360ZM216 360A144 144 0 0 0 504 360Z" fill="#fbdfaf"/>
+    <path d="M216 360A144 144 0 0 0 504 360Z" fill="#c73d32"/>
+    <circle cx="360" cy="360" r="83" fill="#4a213a"/>
+    <path d="M286 720V360A74 74 0 1 1 434 360V720" fill="#f6b845"/>
+    <path d="M315 720V360A45 45 0 1 1 405 360V720" fill="#fbdfaf"/>
+    <circle cx="360" cy="360" r="23" fill="#d53c23"/>
+    <path d="M0 0h720v720H0z" fill="url(#grain)"/>
+  </g>
+</svg>

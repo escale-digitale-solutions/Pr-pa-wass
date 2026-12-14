@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="512" viewBox="0 0 800 640">
+  <title>La passe</title>
+  <defs>
+    <pattern id="lines" width="9" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0v18" stroke="#101e37" stroke-width="1.7"/>
+    </pattern>
+    <pattern id="grain" width="47" height="31" patternUnits="userSpaceOnUse">
+      <path d="M2 5h4m-3 9h3m7-8h4m-5 15h2m7-5h1m-4 9h6m12-5h7m-2-14h4M29 9h4" stroke="#e9ddbe" stroke-opacity=".4"/>
+      <path d="M2 19h5m5-6h2m6-11h3M5 25h4m14-14h5m6-8h3m-8 25h3m5-12h5" stroke="#202a22" stroke-opacity=".2"/>
+    </pattern>
+    <clipPath id="crop"><path d="M32 32h736v576H32z"/></clipPath>
+  </defs>
+  <rect width="800" height="640" fill="#eee9d9"/>
+  <g clip-path="url(#crop)">
+    <rect width="800" height="640" fill="#173347"/>
+    <circle cx="332" cy="186" r="86" fill="#e9e9c9"/>
+    <path d="M0 257L225 241L405 260L650 209L800 250V650H0" fill="#3c8586"/>
+    <path d="M0 302L208 286L375 304L689 261L800 269V680H0" fill="#a2c6af"/>
+    <path d="M0 277q119 21 241 76 131 26 214 4 216-64 345-45v305H0" fill="#eddbb6"/>
+    <path d="M-28 608L253 410L432 384L702 293L855 301V680H-26" fill="#de623b"/>
+    <path d="M0 610L313 430Q533 409 751 321L800 334V639H0" fill="url(#lines)"/>
+    <path fill="#163448" d="M0 640V0H96L266 339L344 372L180 473L133 560L0 628M800 0H675L541 266L508 312L683 301L708 425L619 461L428 558L313 644H800"/>
+    <path fill="#567565" d="M681 0H620L474 319L532 323M0 0H104L255 313L272 398L209 367"/>
+    <path d="M303 296L326 271L324 296M329 269L351 299L329 296M298 301L360 302L352 309L307 309" fill="#bc402c"/>
+    <path d="M236 324h166m-81 9h69m-121 10h136m67-65h-82" stroke="#f4edd4" stroke-width="3"/>
+    <path fill="url(#grain)" d="M0 0h800v640H0z"/>
+  </g>
+</svg>

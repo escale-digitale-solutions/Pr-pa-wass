@@ -1,127 +1,75 @@
-# ARTIN BERRY — Galerie d'art virtuelle 3D
+# ARTIN BERRY — La Rotonde
 
-Prototype V1 : une galerie d'art contemporaine navigable dans le navigateur.
-Plan « La Rotonde » : hall vitré, rotonde sous oculus et trois salles de couleur (terracotta, bleu nuit, ocre) sur un sol de marbre sombre. 12 affiches d'art encadrées et éclairées, avec fiche descriptive, visionneuse plein écran, tablette de verre (artiste, titre, année, dimensions, prix, bouton d'ajout au panier) et panier.
+La galerie réunit douze affiches, huit estampes numériques et trois sculptures. Le hall donne sur le jardin. La rotonde relie les salles Terracotta, Bleu nuit et Ocre. Les deux salles d’angle, Sauge et Rose, permettent de parcourir chaque aile en boucle.
 
-## Lancer le projet
+![La rotonde et le bronze Envol sous la verrière](public/visite/rot.webp)
 
-Prérequis : Node.js 20 ou plus récent.
+L’accueil présente les sept espaces en plein écran à partir de captures de la visite. Les flèches et les vignettes permettent de choisir la salle de départ. Sur téléphone, balayez la vue vers la gauche ou la droite. **Entrer en 3D** ouvre le lieu choisi. En portrait, la visite de Terracotta, Bleu nuit et Ocre commence face à une affiche et à son cartel. **Voir les œuvres** donne accès à la recherche, aux filtres, aux fiches, au zoom et au panier sans lancer WebGL.
+
+## Installation et vérification
+
+Utiliser Node.js 22 ou plus récent. Depuis la racine du dépôt, exécuter les commandes suivantes.
 
 ```bash
 cd artin-berry-gallery
-npm install
-npm run dev        # http://localhost:5173
+npm ci
+npm run dev
 ```
 
-Version de production :
+Le serveur de développement écoute par défaut sur http://localhost:5173. Pour vérifier le projet et servir le résultat de production, utiliser un autre terminal dans le même dossier.
 
 ```bash
-npm run build      # génère le dossier dist/
-npm run preview    # http://localhost:4173
+npm test
+npx tsc --noEmit
+npm run build
+npm run preview
 ```
 
-Le dossier `dist/` est un site statique : il se dépose tel quel sur Netlify, Vercel, GitHub Pages ou tout hébergement web (les chemins sont relatifs, un sous-dossier fonctionne).
+Le test vérifie les fichiers référencés, les points de départ, la disposition des 20 œuvres, les trajectoires entre les sept espaces à quatre cadences et la réaction de la résolution adaptative. La prévisualisation sert `dist/` sur http://localhost:4173. Le site utilise des chemins relatifs et fonctionne dans un sous-dossier.
 
-## Commandes de visite
+## Visiter
 
-| Action | Ordinateur | Mobile / tablette |
+| Action | Ordinateur | Téléphone et tablette |
 | --- | --- | --- |
-| Regarder | cliquer-glisser, flèches ← → | glisser un doigt |
-| Se déplacer | clic au sol, ZQSD / WASD, flèches ↑ ↓, molette, Maj pour accélérer | toucher le sol, manette en bas à gauche |
-| Ouvrir une fiche | clic sur l'œuvre, ou Entrée quand la légende s'affiche | toucher l'œuvre |
-| Fermer | Échap ou bouton × | bouton × |
+| Regarder | Cliquer-glisser ou flèches gauche et droite | Glisser un doigt ou utiliser la manette droite |
+| Marcher | Cliquer au sol, ZQSD ou WASD, flèches haut et bas, molette, Maj pour accélérer | Toucher le sol ou utiliser la manette gauche |
+| Choisir une salle | Ouvrir le plan ou cliquer sur le nom de la salle | Toucher le plan ou le nom de la salle |
+| Consulter une œuvre | Cliquer sur le cadre, sur sa légende ou utiliser Entrée à proximité | Toucher le cadre ou sa légende |
+| Agrandir | Cliquer sur l’image de la fiche, utiliser la molette ou les boutons | Toucher l’image de la fiche puis pincer ou toucher pour zoomer |
+| Fermer | Échap ou bouton × | Bouton × |
 
-Le menu « Œuvres » liste les pièces exposées (la caméra s'y rend toute seule) et permet de choisir la qualité du rendu : Haute (effets d'ambiance, par défaut sur ordinateur), Équilibrée (par défaut sur téléphone et tablette) ou Légère (sans reflets au sol). Sans choix manuel, la qualité baisse automatiquement si l'appareil peine ; la netteté de l'image, elle, est conservée.
+Les trois parcours se lancent depuis l’accueil ou le plan. Les flèches changent d’étape et le nom de l’étape recentre la caméra. Le visiteur peut reprendre la main, quitter le parcours ou choisir le déplacement instantané sur le plan. Les préférences système de réduction des animations sont respectées.
 
-## Modifier ou ajouter une œuvre
+Sur un navigateur compatible WebXR en contexte sécurisé, le bouton casque ouvre une visite immersive à la demande. La gâchette passe à la salle suivante. La poignée permet de revenir en arrière sur les manettes qui la prennent en charge. Le menu du casque termine la session. Les fiches, le panier et le plan s’utilisent à l’écran. La visite en casque reste à valider sur matériel physique.
 
-Tout se passe dans `src/data/artworks.json`, sans toucher au code.
+## Espace professionnel
 
-```jsonc
-{
-  "id": "klee-senecio",
-  "title": "Senecio",
-  "artist": "Paul Klee",          // facultatif
-  "year": "1922",                 // facultatif
-  "technique": "",                // facultatif : vide = non affiché
-  "dimensions": "",               // facultatif : vide = non affiché
-  "note": "Affiche d'art",        // facultatif
-  "description": "…",             // facultatif
-  "image": "artworks/tex/klee-senecio.jpg",       // texture de la scène 3D
-  "imageFull": "artworks/full/klee-senecio.jpg",  // original, pour la visionneuse
-  "room": "Grande galerie",
-  "placement": { "wall": "galerie-ouest", "position": -8.9, "height": 1.62 },
-  "display": { "width": 1.2, "height": 1.8 },     // taille affichée, en mètres
-  "frame": "oak"                  // oak | black | champagne | white
-}
-```
+L’entrée **Espace pro** ouvre `?atelier`. Chaque professionnel peut composer son exposition, choisir les emplacements et les cadres, renseigner les descriptions et les prix, mettre en réserve, réexposer et retirer des œuvres. L’application montre le brouillon avec `?apercu` et une publication avec `?galerie=UUID`. Les galeries ont des paniers séparés. Le paiement en ligne n’est pas raccordé.
 
-- `placement.wall` : `terra-ouest`, `terra-nord`, `terra-sud`, `nuit-nord`, `nuit-ouest`, `nuit-est`, `ocre-est`, `ocre-nord` ou `ocre-sud` (définis dans `src/scene/layout.ts`).
-- `price` : prix en euros, affiché sur la tablette de verre, la fiche et le panier.
-- `placement.position` : position le long du mur, en mètres ; `height` : hauteur du centre de l'œuvre.
-- `display` doit respecter le rapport largeur / hauteur de l'image pour éviter toute déformation.
-- Le cadre, le cartel, le projecteur et la fiche sont générés automatiquement.
+Sans configuration, la démonstration utilise IndexedDB et reste accessible à toute personne qui utilise ce profil de navigateur. Les comptes privés et la publication en ligne nécessitent un projet Supabase configuré. Le [guide de l’atelier](docs/espace-professionnel.md) décrit les droits, la création des comptes, la configuration et les essais à effectuer. Le schéma initial se trouve dans [atelier.sql](docs/atelier.sql).
 
-Pour préparer de nouvelles images (copie de l'original + texture 1024 px) : placer les fichiers dans `public/artworks/full`, puis créer la version réduite dans `public/artworks/tex` — le script `scripts/prepare_assets.py` montre la marche à suivre (Python + Pillow).
+## Chargement et fluidité
 
-## Organisation
+- La construction produit un accueil HTML avec `scripts/prerender.mjs`. Le navigateur demande immédiatement la vue adaptée à l’écran et React reprend la main dès son arrivée. Les entrées `?atelier`, `?apercu` et `?galerie` ignorent la vue publique. L’accueil ne crée aucun contexte WebGL. Les vignettes des parcours et du catalogue se chargent à l’approche du défilement. Le code de l’atelier, le moteur 3D et les effets avancés sont des modules distincts.
+- Au clic, les deux textures du bâtiment et jusqu’à deux aperçus de la salle choisie sont demandés en parallèle du moteur. Sur téléphone, le chêne utilise une texture WebP de 640 × 640 px. Les masques du logo sont chargés à l’approche du hall. Le chargement peut être annulé, et la première image 3D remplace immédiatement la vue d’attente.
+- Les œuvres visibles ont la priorité. Deux aperçus peuvent être en cours de chargement à la fois. Au-delà de huit aperçus sur tactile ou quatorze sur ordinateur, la file libère les textures hors champ. Les cartels sont dessinés à leur première apparition. Les douze affiches utilisent des aperçus WebP de 384 × 576 px maximum. Les huit estampes sont des SVG. Le moteur ne charge qu’une seule texture détaillée à la fois, après un bref arrêt du regard ou l’ouverture d’une fiche. Sur écran tactile, tant que la fiche reste fermée et que le tableau est assez petit à l’écran, le moteur conserve l’aperçu. Seule la visionneuse sur ordinateur demande les fichiers originaux.
+- Le rendu à l’écran se fait à la demande. Une caméra immobile, après chargement et animations, ne redessine plus la scène. Un onglet masqué met le rendu à l’écran en pause. Le casque suit les images de sa session.
+- Sur écran tactile, le rendu léger limite la densité à 1 et la surface à 760 000 pixels, sans anticrénelage multisample ni post-traitement. La définition peut encore baisser de 20 % par axe pendant une visite lente. Sur ordinateur, les effets de qualité Haute se chargent à la demande dans le menu Œuvres.
+- Le bâtiment utilise des géométries regroupées par matière et des ombres précalculées. Les murs entièrement opaques masquent les cadres et cartels hors de vue. Les reflets du bronze et l’éclairage ambiant sont précalculés. Après une modification de la lumière ou du format CubeUV, suivre les instructions de `scripts/prepare-lighting.js`. La lumière et les reflets n’utilisent pas de lancer de rayons.
+- Une perte de contexte graphique renvoie au catalogue sans relance automatique. Ces précautions ne permettent pas d’établir la cause d’un redémarrage système, ni de garantir la compatibilité de la 3D avec chaque téléphone.
 
-```
-artin-berry-gallery/
-├── public/
-│   ├── logo/        logo officiel (original) + versions détourées dérivées
-│   ├── artworks/    full/ = originaux · tex/ = textures de la scène
-│   └── textures/    pierre du sol, enduit des murs, chêne
-├── scripts/         préparation des images
-└── src/
-    ├── data/        artworks.json (contenu) + types
-    ├── scene/       architecture, lumière, œuvres, mobilier, déplacement
-    ├── components/  accueil, interface, fiche, visionneuse, menu, aide
-    ├── styles/      ui.css
-    └── store.ts     état de la visite
-```
+Pour mesurer le rendu, ouvrir `?debug`, entrer en 3D puis exécuter `window.__ab.stats()` dans la console. À position fixe, comparer le compteur `frames` après stabilisation puis trois secondes plus tard. Le compteur doit repartir au mouvement. Les champs `calls`, `triangles`, `textures`, `width`, `height` et `dpr` aident à comparer les appareils. La cadence est échantillonnée en mouvement uniquement.
 
-Fichiers clés de la scène :
+## Contenu et maintenance
 
-- `layout.ts` : plan du bâtiment (dimensions, murs, verrière, mobilier, collisions).
-- `Architecture.tsx` : murs, rotonde, sol en marbre et lumière « peinte » (halos des gorges lumineuses, tache de soleil du hall).
-- `Lighting.tsx` : lumière d'ambiance diffuse, calculée une fois.
-- `textures.ts` : marbre veiné, ombres et nappes de lumière, dessinés au chargement.
-- `Artworks.tsx` : cadres, tablettes de verre, projecteurs, animation d'ajout au panier, interactions.
-- `Player.tsx` + `nav.ts` : déplacement, collisions, recherche de chemin, mouvements de caméra.
+- `src/data/artworks.json` définit la collection principale. Chaque entrée indique la salle, le mur, la position le long du mur, la hauteur du centre et les dimensions affichées en mètres. Conserver le rapport de l’image. Le prix facultatif est exprimé en euros. Les huit estampes des salles Sauge et Rose sont hors commerce.
+- `src/scene/layout.ts` définit les murs et les obstacles. Les 20 positions du JSON servent aussi d’emplacements dans l’atelier. Leur ordre détermine les numéros enregistrés. Une modification de cet ordre demande une migration des accrochages déjà publiés.
+- `public/artworks/full/` conserve les originaux, `tex/` les textures détaillées, `preview/` les aperçus et `editions/` les estampes. La commande `python3 scripts/prepare_previews.py` utilise Pillow avec WebP pour régénérer les aperçus à partir de `tex/` sans toucher aux originaux ni au logo.
+- `src/visit.ts` définit les destinations et parcours. `nav.ts` et `cameraPath.ts` calculent les trajets. `Player.tsx` assure les déplacements et le cadrage. Les vues de `public/visite/` sont des captures de la scène, à renouveler après une modification du bâtiment. La bande de vignettes `index.webp` suit l’ordre des sept salles de `placeIds`.
+- Les textures de sol et de chêne proviennent de [Poly Haven](https://polyhaven.com) sous licence CC0. Les polices Cormorant Garamond et Jost sont distribuées sous licence SIL Open Font.
 
-## Choix techniques
+## GitHub Pages
 
-- React 19, Vite, Three.js, React Three Fiber, Drei, postprocessing.
-- **Netteté** : l'image est calculée à la définition de l'écran (jusqu'à 2,5 fois la définition logique sur téléphone, 2 fois sur ordinateur) avec lissage matériel des contours.
-- **Lumière peinte** : aucune source lumineuse n'est calculée à chaque image. Les nappes des projecteurs, les halos des gorges lumineuses, les ombres portées et la tache de soleil sont peints sur les surfaces ; seule une lumière d'ambiance diffuse est calculée, une fois. La puissance de l'appareil va à la netteté.
-- **Sol** : marbre noir veiné dessiné au chargement (aucun fichier image), poli, avec le reflet de l'architecture et des œuvres.
-- En qualité Haute s'ajoutent l'occlusion ambiante (N8AO) et le halo des sources lumineuses.
-- **Œuvres** : affichées telles quelles, sans éclairage ni correction de tons, donc avec leurs couleurs d'origine. L'œuvre la plus proche du visiteur passe automatiquement sur le fichier original en pleine résolution ; les autres utilisent une version de 1024 px. Les fichiers originaux ne sont jamais retouchés.
-- Aucun serveur, aucune base de données, aucune dépendance en ligne à l'exécution.
+Le workflow `.github/workflows/deploy-pages.yml` publie le site après une mise à jour de `main`. Pour valider une livraison, vérifier que l’exécution **Publier la galerie (GitHub Pages)** correspond au commit fusionné et que les étapes de construction et de déploiement ont réussi.
 
-## Panier
-
-Le bouton « Ajouter au panier » de la tablette de verre (ou celui de la fiche) ajoute l'œuvre au panier : deux anneaux de lumière et une traîne d'étincelles s'enroulent autour de la tablette. Un clic ailleurs sur la tablette ouvre la fiche. Le panier est conservé dans le navigateur du visiteur. Le paiement en ligne (Stripe) n'est pas encore branché : le bouton de paiement est désactivé.
-
-## Limites connues de cette V1
-
-- Les patios végétaux du plan ne sont pas modélisés, et la rotonde n'accueille pas encore d'œuvres (3 emplacements restent libres pour atteindre 15).
-- Les affiches sont montrées agrandies (1,30 × 1,95 m) pour la lisibilité ; le format vendu indiqué est 50 × 70 cm.
-
-- La lumière est peinte et non simulée : le rendu est soigné, mais ce n'est pas un rendu photoréaliste hors-ligne (pas d'ombres portées dynamiques, pas de rebonds de lumière calculés).
-- Le logo fourni mesure 447 px de large. Il est utilisé tel quel ; sur le mur du hall, ses contours restent légèrement doux de très près. Un fichier vectoriel (SVG) donnerait un résultat parfaitement net.
-- Technique et dimensions des œuvres ne sont pas renseignées (non communiquées) : les champs existent et s'affichent dès qu'ils sont remplis. Les descriptions sont des descriptions visuelles, à relire et compléter.
-- La fluidité a été vérifiée fonctionnellement, pas mesurée sur une gamme d'appareils : à tester sur les machines de démonstration.
-
-## Crédits
-
-- Textures de sol, d'enduit et de chêne : [Poly Haven](https://polyhaven.com) (licence CC0).
-- Polices : Cormorant Garamond et Jost (licence SIL Open Font).
-
-## Publication sur GitHub Pages
-
-Le workflow `.github/workflows/deploy-pages.yml` publie la galerie à chaque mise à jour de `main` :
-**https://escale-digitale-solutions.github.io/Pr-pa-wass/**
-
-Activation (une seule fois) : dans le dépôt GitHub, *Settings → Pages → Build and deployment → Source : GitHub Actions*. Le workflow peut aussi être relancé à la main depuis l'onglet *Actions*.
+[Ouvrir la galerie publiée](https://escale-digitale-solutions.github.io/Pr-pa-wass/)

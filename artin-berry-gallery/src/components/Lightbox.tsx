@@ -47,6 +47,7 @@ export function Lightbox() {
     const pts = new Map<number, { x: number; y: number }>()
     let moved = 0
     let pinch = 0
+    let tappedImage = false
     const centre = (e: { clientX: number; clientY: number }) => {
       const r = st.getBoundingClientRect()
       return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2] as const
@@ -60,6 +61,7 @@ export function Lightbox() {
       st.setPointerCapture(e.pointerId)
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
       moved = 0
+      tappedImage = pts.size === 1 && e.target === img.current
       if (pts.size === 2) {
         const [p, q] = [...pts.values()]
         pinch = Math.hypot(p.x - q.x, p.y - q.y)
@@ -87,7 +89,7 @@ export function Lightbox() {
       if (!pts.has(e.pointerId)) return
       pts.delete(e.pointerId)
       pinch = 0
-      if (moved < 6 && pts.size === 0 && e.target === img.current) {
+      if (moved < 6 && tappedImage && pts.size === 0 && e.type === 'pointerup') {
         const [cx, cy] = centre(e)
         if (view.current.scale > 1.01) zoomBy(0) // retour à la vue d'ensemble
         else zoomBy(2.6, cx, cy)
@@ -112,7 +114,7 @@ export function Lightbox() {
       {a && open && (
         <>
           <div className="lightbox__stage" ref={stage}>
-            <img ref={img} src={asset(a.imageFull ?? a.image)} alt={a.title} draggable={false} onLoad={apply} />
+            <img ref={img} src={asset(useGallery.getState().isTouch ? a.image : a.imageFull ?? a.image)} alt={a.title} draggable={false} onLoad={apply} />
           </div>
           <div className="lightbox__bar">
             <p>

@@ -3,9 +3,9 @@ import { create } from 'zustand'
 export type Phase = 'landing' | 'visiting'
 export type Quality = 'high' | 'medium' | 'low'
 
-const params = new URLSearchParams(window.location.search)
+const params = new URLSearchParams(import.meta.env.SSR ? '' : window.location.search)
 const forced = params.get('quality') as Quality | null
-const isTouch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+const isTouch = typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && window.matchMedia('(any-pointer: coarse)').matches))
 
 interface GalleryState {
   phase: Phase
@@ -15,7 +15,10 @@ interface GalleryState {
   /** œuvre survolée / à proximité (légende discrète) */
   hoveredId: string | null
   nearId: string | null
+  detailId: string | null
   lightbox: boolean
+  mapOpen: boolean
+  setMap: (v: boolean) => void
   menuOpen: boolean
   helpOpen: boolean
   /** voile blanc utilisé pour les transitions de caméra lointaines */
@@ -29,7 +32,7 @@ interface GalleryState {
   goHome: () => void
   select: (id: string | null) => void
   setHovered: (id: string | null) => void
-  setNear: (id: string | null) => void
+  setNear: (id: string | null, detailed?: boolean) => void
   setLightbox: (v: boolean) => void
   setMenu: (v: boolean) => void
   setHelp: (v: boolean) => void
@@ -48,10 +51,13 @@ interface GalleryState {
   setQuality: (q: Quality) => void
 }
 
-const CART_KEY = 'artin-berry-panier'
-function loadCart(): Record<string, number> {
+const scope = params.get('galerie') || (params.has('apercu') ? 'apercu' : '')
+const CART_KEY = 'artin-berry-panier' + (scope ? '-' + scope : '')
+export function loadCart(): Record<string, number> {
   try {
-    return JSON.parse(window.localStorage.getItem(CART_KEY) ?? '{}')
+    const parsed = JSON.parse(window.localStorage.getItem(CART_KEY) ?? '{}')
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    return Object.fromEntries(Object.entries(parsed).filter(([, qty]) => typeof qty === 'number' && Number.isSafeInteger(qty) && qty > 0 && qty <= 999)) as Record<string, number>
   } catch {
     return {}
   }
@@ -65,7 +71,7 @@ function saveCart(cart: Record<string, number>) {
 }
 
 export const useGallery = create<GalleryState>((set, get) => ({
-  cart: loadCart(),
+  cart: {},
   cartOpen: false,
   burst: null,
   addToCart: (id) => {
@@ -84,31 +90,35 @@ export const useGallery = create<GalleryState>((set, get) => ({
     saveCart({})
     set({ cart: {} })
   },
-  setCart: (v) => set({ cartOpen: v, menuOpen: false, helpOpen: false }),
+  setCart: (v) => set({ cartOpen: v, mapOpen: false, menuOpen: false, helpOpen: false }),
   phase: 'landing',
   ready: false,
   selectedId: null,
   hoveredId: null,
   nearId: null,
+  detailId: null,
   lightbox: false,
+  mapOpen: false,
+  setMap: (v) => set({ mapOpen: v, menuOpen: false, helpOpen: false, cartOpen: false }),
   menuOpen: false,
   helpOpen: false,
   veil: false,
   hintShown: false,
-  quality: forced && ['high', 'medium', 'low'].includes(forced) ? forced : isTouch ? 'medium' : 'high',
-  qualityLocked: !!forced,
+  quality: isTouch ? 'low' : forced && ['high', 'medium', 'low'].includes(forced) ? forced : 'medium',
+  qualityLocked: !isTouch && !!forced && ['low', 'medium', 'high'].includes(forced),
   isTouch,
   setReady: () => set({ ready: true }),
-  enter: () => set({ phase: 'visiting', menuOpen: false, helpOpen: false, selectedId: null, lightbox: false }),
-  goHome: () => set({ phase: 'landing', menuOpen: false, helpOpen: false, selectedId: null, lightbox: false, nearId: null }),
-  select: (id) => set({ selectedId: id, lightbox: false, menuOpen: false, helpOpen: false, hoveredId: null }),
+  enter: () => set({ phase: 'visiting', mapOpen: false, ready: false, veil: false, cartOpen: false, nearId: null, detailId: null, hoveredId: null, burst: null, menuOpen: false, helpOpen: false, selectedId: null, lightbox: false }),
+  goHome: () => set({ phase: 'landing', mapOpen: false, ready: false, veil: false, cartOpen: false, hoveredId: null, menuOpen: false, helpOpen: false, selectedId: null, lightbox: false, nearId: null, detailId: null }),
+  select: (id) => set({ selectedId: id, mapOpen: false, cartOpen: false, lightbox: false, menuOpen: false, helpOpen: false, hoveredId: null }),
   setHovered: (id) => set({ hoveredId: id }),
-  setNear: (id) => {
-    if (get().nearId !== id) set({ nearId: id })
+  setNear: (id, detailed = true) => {
+    const detailId = detailed ? id : null
+    if (get().nearId !== id || get().detailId !== detailId) set({ nearId: id, detailId })
   },
   setLightbox: (v) => set({ lightbox: v }),
-  setMenu: (v) => set({ menuOpen: v, helpOpen: false }),
-  setHelp: (v) => set({ helpOpen: v, menuOpen: false }),
+  setMenu: (v) => set({ menuOpen: v, mapOpen: false, helpOpen: false }),
+  setHelp: (v) => set({ helpOpen: v, mapOpen: false, menuOpen: false }),
   setVeil: (v) => set({ veil: v }),
   dismissHint: () => set({ hintShown: true }),
   degrade: () => {
@@ -118,7 +128,7 @@ export const useGallery = create<GalleryState>((set, get) => ({
     else if (quality === 'medium') set({ quality: 'low' })
   },
   // choix manuel : désactive l'adaptation automatique
-  setQuality: (q) => set({ quality: q, qualityLocked: true }),
+  setQuality: (q) => set({ quality: isTouch ? 'low' : q, qualityLocked: true }),
 }))
 
 /** Manette tactile : valeurs lues à chaque image par le contrôleur de déplacement. */

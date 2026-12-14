@@ -3,8 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f6f3ee" />
+    <meta name="theme-color" content="#25190f" />
+    <link rel="icon" type="image/png" href="./logo/artin-berry-logo.png" />
     <meta name="description" content="ARTIN BERRY — galerie d'art virtuelle. Visite libre en 3D." />
+    <script>
+      // Démarrer la vue adaptée avant les feuilles de style et le module React.
+      {
+        const params = new URLSearchParams(location.search)
+        if (!['atelier', 'apercu', 'galerie'].some(key => params.has(key))) {
+          const preview = document.createElement('link')
+          preview.rel = 'preload'
+          preview.as = 'image'
+          preview.fetchPriority = 'high'
+          preview.href = matchMedia('(max-width: 700px) and (orientation: portrait), (max-width: 519px)').matches
+            ? './visite/rot-mobile.webp' : './visite/rot.webp'
+          preview.id = 'gallery-preview'
+          document.head.append(preview)
+        }
+      }
+    </script>
     <title>ARTIN BERRY — Galerie virtuelle</title>
   </head>
   <body>

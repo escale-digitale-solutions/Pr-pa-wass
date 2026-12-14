@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="576" viewBox="0 0 720 720">
+  <title>Les hautes herbes</title>
+  <defs>
+    <path id="reed" d="M0 24C1-48 18-267-10-430C13-299 9-200 7-169Q21-280 85-332C56-298 32-190 8-147L3-42Q45-179 109-174C83-156 39-121 2-13L-4 16M5-126Q-2-247-67-279Q-14-179 3-89M-11-423Q-40-490-11-534Q-4-478-11-423"/>
+    <pattern id="paper" width="25" height="29" patternUnits="userSpaceOnUse">
+      <path d="M2 5h4m-3 9h3m7-8h4m-5 15h2m7-5h1m-4 9h6" stroke="#eee6c9" stroke-opacity=".35"/>
+      <path d="M2 19h5m5-6h2m6-11h3M5 25h4" stroke="#202a22" stroke-opacity=".25"/>
+    </pattern>
+    <clipPath id="crop"><path d="M30 30h660v660H30z"/></clipPath>
+  </defs>
+  <rect width="720" height="720" fill="#efe9d4"/>
+  <g clip-path="url(#crop)">
+    <path fill="#ddb142" d="M0 0h720v720H0z"/>
+    <circle cx="325" cy="337" r="257" fill="#f2e6c6"/>
+    <path d="M0 310Q72 306 145 325C232 349 389 253 506 280S661 355 737 340V743H0" fill="#789d7a"/>
+    <path d="M0 409C305 291 505 484 741 360V719H0" fill="#326159"/>
+    <g fill="#173e39">
+      <use href="#reed" transform="translate(200 674) rotate(-11) scale(1.09)"/>
+      <use href="#reed" transform="translate(282 674) rotate(5) scale(.93)"/>
+      <use href="#reed" transform="translate(486 675) rotate(16) scale(1.25)"/>
+      <use href="#reed" transform="translate(330 712) rotate(-9) scale(.72)"/>
+    </g>
+    <path d="M-22 498Q260 641 390 527Q590 479 760 514V750H-20" fill="#122d32"/>
+    <g fill="#ca512f">
+      <use href="#reed" transform="translate(355 705) rotate(3) scale(-1.16 1.16)"/>
+      <use href="#reed" transform="translate(551 730) rotate(-9) scale(.93)"/>
+    </g>
+    <g fill="#dfb641">
+      <use href="#reed" transform="translate(121 766) rotate(-8) scale(.88)"/>
+      <use href="#reed" transform="translate(181 745) rotate(14) scale(.68)"/>
+      <use href="#reed" transform="translate(541 758) rotate(21) scale(.81)"/>
+    </g>
+    <path fill="url(#paper)" d="M0 0h720v720H0z"/>
+  </g>
+</svg>

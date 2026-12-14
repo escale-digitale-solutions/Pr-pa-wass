@@ -2,19 +2,24 @@ import { useEffect, useState } from 'react'
 import { ARTWORKS, asset, byId, formatPrice } from '../data/artworks'
 import { useGallery } from '../store'
 import { CloseIcon } from './Help'
+import type { Entry } from '../visit'
+import { Glyph } from './Glyph'
 
 /** Fiche descriptive d'une œuvre. Les champs non renseignés ne sont pas affichés. */
-export function ArtworkPanel() {
+export function ArtworkPanel({ enter }: { enter?: (entry: Entry) => void }) {
   const selectedId = useGallery((s) => s.selectedId)
   const { select, setLightbox, addToCart, setCart } = useGallery.getState()
   const qty = useGallery((s) => (selectedId ? (s.cart[selectedId] ?? 0) : 0))
   // on conserve la dernière œuvre affichée pendant l'animation de fermeture
   const [shownId, setShownId] = useState<string | null>(null)
   useEffect(() => {
-    if (selectedId) setShownId(selectedId)
+    if (selectedId) { setShownId(selectedId); return }
+    const timer = window.setTimeout(() => setShownId(null), 420)
+    return () => window.clearTimeout(timer)
   }, [selectedId])
   const a = byId(selectedId ?? shownId)
   const open = !!selectedId
+  const covered = useGallery(s => s.cartOpen || s.lightbox)
   const index = a ? ARTWORKS.findIndex((x) => x.id === a.id) : 0
   const go = (step: number) => select(ARTWORKS[(index + step + ARTWORKS.length) % ARTWORKS.length].id)
 
@@ -31,14 +36,14 @@ export function ArtworkPanel() {
     : []
 
   return (
-    <aside className={`panel ${open ? 'is-open' : ''}`} aria-hidden={!open} role="dialog" aria-label="Fiche de l'œuvre">
+    <aside className={`panel ${enter ? "reading" : ""} ${open ? 'is-open' : ''}`} inert={!open || covered} aria-hidden={!open || covered} role="dialog" aria-label="Fiche de l'œuvre">
       {a && (
         <div className="panel__scroll" key={a.id}>
           <div className="panel__head">
             <span className="eyebrow">
               {String(index + 1).padStart(2, '0')} / {String(ARTWORKS.length).padStart(2, '0')}
             </span>
-            <button className="icon-btn" onClick={() => select(null)} aria-label="Fermer la fiche" tabIndex={open ? 0 : -1}>
+            <button className="icon-btn" onClick={() => select(null)} aria-label="Fermer la fiche" autoFocus tabIndex={open ? 0 : -1}>
               <CloseIcon />
             </button>
           </div>
@@ -57,11 +62,12 @@ export function ArtworkPanel() {
             </span>
           </button>
 
+          {enter && <button className="btn btn--ghost panel__visit" onClick={() => enter({ art: a.id })}><Glyph name="cube" /> Voir en 3D</button>}
           {a.price != null && (
             <div className="panel__buy">
               <p className="panel__price">
                 {formatPrice(a.price)}
-                {a.dimensions && <small>Affiche {a.dimensions}</small>}
+                {a.dimensions && <small>{a.dimensions}</small>}
               </p>
               <button className="btn btn--primary" onClick={() => addToCart(a.id)} tabIndex={open ? 0 : -1}>
                 Ajouter au panier
@@ -96,7 +102,7 @@ export function ArtworkPanel() {
             </button>
           </div>
           <button className="btn btn--ghost panel__back" onClick={() => select(null)} tabIndex={open ? 0 : -1}>
-            Poursuivre la visite
+            {enter ? "Retour à la collection" : "Poursuivre la visite"}
           </button>
         </div>
       )}

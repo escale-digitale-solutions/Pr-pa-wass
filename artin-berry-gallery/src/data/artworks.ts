@@ -16,6 +16,8 @@ export interface Artwork {
   description?: string
   /** texture utilisée dans la scène 3D */
   image: string
+  /** aperçu léger utilisé au démarrage et pour les œuvres éloignées */
+  imagePreview?: string
   /** fichier original, affiché dans la visionneuse plein écran */
   imageFull?: string
   room?: string
@@ -26,7 +28,7 @@ export interface Artwork {
 
 export const ARTWORKS = raw as Artwork[]
 
-export const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+export const asset = (path: string) => /^(?:https:\/\/|blob:)/i.test(path) ? path : `${import.meta.env.SSR ? './' : import.meta.env.BASE_URL}${path}`
 
 export interface ArtworkPose {
   /** centre de l'œuvre, sur le mur */
