@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { ARTWORKS, POSES, byId } from '../data/artworks'
 import { joystick, lookStick, useGallery } from '../store'
-import { controller, START, type Viewpoint } from './controller'
+import { controller, type Viewpoint } from './controller'
 import { advance, directionAhead, roundCorners } from './cameraPath'
 import { MotionBudget } from './MotionBudget'
 import { useHeadset } from './Headset'
@@ -80,15 +80,15 @@ function nearbyArtwork(x: number, z: number, yaw: number) {
   return best
 }
 
-export function Player({ onScale }: { onScale: (scale: number) => void }) {
+export function Player({ start, onScale }: { start: Required<Viewpoint>; onScale: (scale: number) => void }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const gl = useThree((s) => s.gl)
   const size = useThree((s) => s.size)
   const immersive = useHeadset((s) => s.status === 'opening' || s.status === 'active')
   const invalidate = useThree((s) => s.invalidate)
   const s = useRef({
-    ...START,
-    yawT: START.yaw, pitchT: START.pitch,
+    ...start,
+    yawT: start.yaw, pitchT: start.pitch,
     vx: 0, vz: 0, wheel: 0,
     keys: new Set<string>(),
     pointerId: -1, lastX: 0, lastY: 0,
@@ -187,7 +187,7 @@ export function Player({ onScale }: { onScale: (scale: number) => void }) {
       }
       return true
     }
-    controller.publish({ ...START })
+    controller.publish({ ...start })
     if (debug) {
       gl.info.autoReset = false
       ;(window as unknown as Record<string, unknown>).__ab = {
@@ -338,7 +338,7 @@ export function Player({ onScale }: { onScale: (scale: number) => void }) {
       window.removeEventListener('pointercancel', onUp)
       el.removeEventListener('wheel', onWheel)
     }
-  }, [camera, gl, s, invalidate])
+  }, [camera, gl, s, invalidate, start])
 
   useFrame((state, delta) => {
     if (debug) gl.info.reset()

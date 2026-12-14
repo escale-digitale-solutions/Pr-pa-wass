@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { mulberry32 } from './textures'
+import { hiddenByWall } from './visibility'
+import { viewFrustum } from './viewFrustum'
 import { useGallery } from '../store'
 import type { Materials } from './materials'
 
@@ -13,8 +15,7 @@ const garden = [[-4.8, 16.8], [5.8, 18.4], [-7.8, 27.9], [8, 28.5], [-1.6, 27.8]
 /** Feuilles en losanges et rameaux effilés, avec leurs ombres peintes directement
  * aux sommets. Un seul tampon indexé par bosquet, sans texture alpha à trier.
  */
-function grove(positions: number[][], outside: boolean) {
-  const rand = mulberry32(outside ? 67 : 384)
+function grove(positions: number[][], outside: boolean, rand = mulberry32(67)) {
   // Tampons bornés dès la génération, sans recopier de grandes listes JS sur mobile.
   const mobile = useGallery.getState().isTouch
   const arms = 4, forks = mobile ? 4 : 5, twigs = mobile ? 5 : 6, leaves = mobile ? 8 : 11
@@ -40,15 +41,18 @@ function grove(positions: number[][], outside: boolean) {
     indices[index++] = d
   }
   const wood = new THREE.Color('#604732')
+  // Réutiliser les vecteurs de construction pour tous les rameaux et les feuilles.
+  const dir = new THREE.Vector3()
+  const vertexPosition = new THREE.Vector3()
   function branch(a: THREE.Vector3, b: THREE.Vector3, r: number, tip: number) {
     const start = count
     const n = r > 0.035 ? 7 : 4
     for (let k = 0; k < n; k++) {
       const t = TAU * k / n
-      const dir = new THREE.Vector3(Math.cos(t), 0, Math.sin(t))
+      dir.set(Math.cos(t), 0, Math.sin(t))
       const light = 0.64 + 0.4 * (dir.z - 0.5 * dir.x)
-      vertex(a.clone().addScaledVector(dir, r), wood, light)
-      vertex(b.clone().addScaledVector(dir, tip), wood, light * 1.1)
+      vertex(vertexPosition.copy(a).addScaledVector(dir, r), wood, light)
+      vertex(vertexPosition.copy(b).addScaledVector(dir, tip), wood, light * 1.1)
       const i = start + 2 * k, j = start + 2 * ((k + 1) % n)
       quad(i, i + 1, j + 1, j)
     }
@@ -56,6 +60,9 @@ function grove(positions: number[][], outside: boolean) {
 
   const dark = new THREE.Color('#30472b')
   const silver = new THREE.Color('#9caf69')
+  const color = new THREE.Color()
+  const end = new THREE.Vector3(), o = new THREE.Vector3(), d = new THREE.Vector3()
+  const across = new THREE.Vector3(), mid = new THREE.Vector3()
   for (const [x, z] of positions) {
     const scale = outside ? 1.7 + rand() * 1.4 : (z > 6 ? 0.69 : 0.91) + rand() * 0.17
     const base = new THREE.Vector3(x, outside ? 0 : 0.44, z)
@@ -74,19 +81,19 @@ function grove(positions: number[][], outside: boolean) {
         branch(fork, crown, scale * 0.018, scale * 0.007)
         for (let twig = 0; twig < twigs; twig++) {
           const t = rand() * TAU
-          const end = crown.clone().addScaledVector(new THREE.Vector3(Math.sin(t) * 0.28, 0.075 + rand() * 0.29, Math.cos(t) * 0.28), scale)
+          end.copy(crown).addScaledVector(dir.set(Math.sin(t) * 0.28, 0.075 + rand() * 0.29, Math.cos(t) * 0.28), scale)
           branch(crown, end, scale * 0.006, scale * 0.001)
           for (let leaf = 0; leaf < leaves; leaf++) {
             const b = t + leaf * 2.39
-            const o = crown.clone().lerp(end, 0.2 + leaf * (mobile ? 0.12 : 0.085))
-            const d = new THREE.Vector3(Math.sin(b), rand() * 1.2 - 0.7, Math.cos(b)).multiplyScalar(scale * ((mobile ? 0.16 : 0.115) + rand() * 0.12))
-            const across = new THREE.Vector3(Math.cos(b), rand() - 0.5, -Math.sin(b)).multiplyScalar(scale * (outside ? 0.062 : mobile ? 0.048 : 0.036))
-            const mid = o.clone().addScaledVector(d, 0.45)
-            const color = dark.clone().lerp(silver, rand() ** 2)
+            o.copy(crown).lerp(end, 0.2 + leaf * (mobile ? 0.12 : 0.085))
+            d.set(Math.sin(b), rand() * 1.2 - 0.7, Math.cos(b)).multiplyScalar(scale * ((mobile ? 0.16 : 0.115) + rand() * 0.12))
+            across.set(Math.cos(b), rand() - 0.5, -Math.sin(b)).multiplyScalar(scale * (outside ? 0.062 : mobile ? 0.048 : 0.036))
+            mid.copy(o).addScaledVector(d, 0.45)
+            color.copy(dark).lerp(silver, rand() ** 2)
             const lum = (outside ? 1.2 : 0.84) * (0.67 + 0.26 * (o.y - base.y) / scale)
             const k = count
             vertex(o, color, lum * 0.58)
-            vertex(mid.clone().sub(across), color, lum * 0.81)
+            vertex(vertexPosition.copy(mid).sub(across), color, lum * 0.81)
             vertex(o.add(d), color, lum * 1.14)
             vertex(mid.add(across), color, lum)
             quad(k, k + 1, k + 2, k + 3)
@@ -103,12 +110,7 @@ function grove(positions: number[][], outside: boolean) {
 }
 
 /** Le jardin n'est visible que depuis l'axe du hall, derrière sa façade. */
-function Garden({ mats }: { mats: Materials }) {
-  const ref = useRef<THREE.Group>(null!)
-  useFrame(({ camera }) => {
-    const { x, z } = camera.position
-    ref.current.visible = Math.abs(x) < 6.4 && (z > 5 || Math.cos(camera.rotation.y) < 0.8)
-  })
+export function Garden({ mats }: { mats: Materials }) {
   const { trees, beds, hedges } = useMemo(() => {
     const beds = [], hedges = []
     for (const side of [-1, 1]) {
@@ -125,7 +127,7 @@ function Garden({ mats }: { mats: Materials }) {
     hedges.dispose()
   }, [trees, beds, hedges])
   return (
-    <group ref={ref}>
+    <group>
       <mesh geometry={beds} material={mats.stone} />
       <mesh geometry={hedges}><meshStandardMaterial color="#526036" roughness={0.96} /></mesh>
       <mesh geometry={trees}><meshBasicMaterial side={THREE.DoubleSide} vertexColors /></mesh>
@@ -137,25 +139,53 @@ function Garden({ mats }: { mats: Materials }) {
   )
 }
 
+const planters = [OLIVES.slice(0, 2), OLIVES.slice(2)]
+
+function plantersGeometry(positions: number[][], rand: () => number) {
+  const profile = [[0.232, 0], [0.252, 0.012], [0.317, 0.21], [0.327, 0.418], [0.318, 0.507],
+    [0.33, 0.517], [0.33, 0.543], [0.3, 0.543], [0.289, 0.491], [0.281, 0.44]].map(([r, h]) => new THREE.Vector2(r, h))
+  const pots = positions.map(([x, z]) => new THREE.LatheGeometry(profile, 36).translate(x, 0, z))
+  const soil = positions.map(([x, z]) => new THREE.CircleGeometry(0.29, 32).rotateX(-Math.PI / 2).translate(x, 0.466, z))
+  const trees = grove(positions, false, rand)
+  const bounds = positions.map(([x, z]) => ({ x0: x - 1.6, x1: x + 1.6, z0: z - 1.6, z1: z + 1.6 }))
+  trees.computeBoundingBox()
+  const box = trees.boundingBox!
+  box.min.y = 0 // inclure la poterie
+  return { trees, pots: mergeGeometries(pots)!, soil: mergeGeometries(soil)!, bounds, box }
+}
+
+/** Deux groupes pour ne pas dessiner le feuillage du hall depuis la rotonde, et inversement. */
 export function OliveTrees({ mats }: { mats: Materials }) {
-  const { trees, pots, soil } = useMemo(() => {
-    const profile = [[0.232, 0], [0.252, 0.012], [0.317, 0.21], [0.327, 0.418], [0.318, 0.507],
-      [0.33, 0.517], [0.33, 0.543], [0.3, 0.543], [0.289, 0.491], [0.281, 0.44]].map(([r, h]) => new THREE.Vector2(r, h))
-    const pots = OLIVES.map(([x, z]) => new THREE.LatheGeometry(profile, 36).translate(x, 0, z))
-    const soil = OLIVES.map(([x, z]) => new THREE.CircleGeometry(0.29, 32).rotateX(-Math.PI / 2).translate(x, 0.466, z))
-    return { trees: grove(OLIVES, false), pots: mergeGeometries(pots)!, soil: mergeGeometries(soil)! }
+  const group = useRef<THREE.Group>(null!)
+  const groups = useMemo(() => {
+    const rand = mulberry32(384)
+    return planters.map(positions => plantersGeometry(positions, rand))
   }, [])
+  useFrame(({ camera, gl }) => {
+    const { x, z } = camera.position
+    const frustum = viewFrustum(camera)
+    for (let i = 0; i < groups.length; i++) {
+      const { bounds, box } = groups[i]
+      group.current.children[i].visible = gl.xr.isPresenting ||
+        (frustum.intersectsBox(box) && bounds.some(b => !hiddenByWall(x, z, b)))
+    }
+  })
   useEffect(() => () => {
-    trees.dispose()
-    pots.dispose()
-    soil.dispose()
-  }, [trees, pots, soil])
+    for (const { trees, pots, soil } of groups) {
+      trees.dispose()
+      pots.dispose()
+      soil.dispose()
+    }
+  }, [groups])
   return (
-    <>
-      <mesh geometry={trees}><meshBasicMaterial side={THREE.DoubleSide} vertexColors /></mesh>
-      <mesh geometry={pots} material={mats.stone} />
-      <mesh geometry={soil}><meshBasicMaterial color="#352c23" /></mesh>
-      <Garden mats={mats} />
-    </>
+    <group ref={group}>
+      {groups.map(({ trees, pots, soil }, index) => (
+        <group key={index}>
+          <mesh geometry={trees}><meshBasicMaterial side={THREE.DoubleSide} vertexColors /></mesh>
+          <mesh geometry={pots} material={mats.stone} />
+          <mesh geometry={soil}><meshBasicMaterial color="#352c23" /></mesh>
+        </group>
+      ))}
+    </group>
   )
 }

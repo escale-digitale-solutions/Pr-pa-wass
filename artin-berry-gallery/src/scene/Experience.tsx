@@ -1,4 +1,4 @@
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, events, useFrame, useLoader } from '@react-three/fiber'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useGallery, type Quality } from '../store'
 import { Architecture } from './Architecture'
@@ -8,12 +8,26 @@ import { Lighting } from './Lighting'
 import { useMaterials } from './materials'
 import { Player } from './Player'
 import { Headset, useHeadset } from './Headset'
-import { preloadSceneTextures } from './assets'
-import { START } from './controller'
+import { TextureLoader } from 'three'
+import { MATERIAL_TEXTURES } from './assets'
+import { places, startRoom, type Entry } from '../visit'
 import { EYE } from './layout'
 
 const Effects = lazy(() => import('./Effects'))
-preloadSceneTextures()
+useLoader.preload(TextureLoader, MATERIAL_TEXTURES)
+
+// Les déplacements du doigt pilotent directement le regard via Player.
+// Inutile de lancer un rayon sur tous les tableaux pour un survol tactile.
+const sceneEvents: typeof events = (store) => {
+  const manager = events(store)
+  if (manager.handlers) {
+    const hover = manager.handlers.onPointerMove
+    manager.handlers.onPointerMove = event => {
+      if ((event as PointerEvent).pointerType !== 'touch') hover(event)
+    }
+  }
+  return manager
+}
 
 // Le contenu « fallback » du canvas est monté même si WebGL fonctionne.
 // Écouter les erreurs dès la création, avant de charger les composants 3D.
@@ -71,7 +85,8 @@ function pixelRatio(touch: boolean, quality: Quality, scale: number) {
   return Math.min(window.devicePixelRatio || 1, cap, Math.sqrt(budget / area)) * scale
 }
 
-export function Experience() {
+export function Experience({ entry = {} }: { entry?: Entry }) {
+  const start = places[startRoom(entry)].view
   const quality = useGallery((s) => s.quality)
   const isTouch = useGallery((s) => s.isTouch)
   const ready = useGallery((s) => s.ready)
@@ -93,6 +108,7 @@ export function Experience() {
   return (
     <Canvas
       ref={guardWebGL}
+      events={sceneEvents}
       className="gallery-canvas"
       flat
       fallback={<p>La visite 3D est indisponible. Utilisez le bouton Retour au catalogue.</p>}
@@ -100,13 +116,13 @@ export function Experience() {
       frameloop={visible || immersive ? 'demand' : 'never'}
       dpr={dpr}
       gl={{ antialias: !isTouch, powerPreference: isTouch ? 'low-power' : 'default', stencil: false }}
-      camera={{ fov: 62, near: 0.08, far: 100, position: [START.x, EYE, START.z] }}
+      camera={{ fov: 62, near: 0.08, far: 100, position: [start.x, EYE, start.z] }}
     >
       <color attach="background" args={['#e9e6e0']} />
       <Suspense fallback={null}>
         <Scene />
       </Suspense>
-      <Player onScale={setScale} />
+      <Player start={start} onScale={setScale} />
       {ready && <Headset />}
       {ready && !immersive && !isTouch && quality === 'high' && (
         <Suspense fallback={null}>

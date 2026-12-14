@@ -4,7 +4,7 @@ La galerie réunit douze affiches, huit estampes numériques et trois sculptures
 
 ![La rotonde et le bronze Envol sous la verrière](public/visite/rot.webp)
 
-L’accueil affiche des captures de la visite. Les flèches changent la salle de départ. **Entrer en 3D** ouvre le lieu choisi. **Voir les œuvres** donne accès à la recherche, aux filtres, aux fiches, au zoom et au panier sans lancer WebGL.
+L’accueil présente les sept espaces en plein écran à partir de captures de la visite. Les flèches et les vignettes permettent de choisir la salle de départ. Sur téléphone, balayez la vue vers la gauche ou la droite. **Entrer en 3D** ouvre le lieu choisi. **Voir les œuvres** donne accès à la recherche, aux filtres, aux fiches, au zoom et au panier sans lancer WebGL.
 
 ## Installation et vérification
 
@@ -25,7 +25,7 @@ npm run build
 npm run preview
 ```
 
-Le test vérifie les fichiers référencés, la disposition des 20 œuvres, les trajectoires entre les sept espaces à quatre cadences et la réaction de la résolution adaptative. La prévisualisation sert `dist/` sur http://localhost:4173. Le site utilise des chemins relatifs et fonctionne dans un sous-dossier.
+Le test vérifie les fichiers référencés, les points de départ, la disposition des 20 œuvres, les trajectoires entre les sept espaces à quatre cadences et la réaction de la résolution adaptative. La prévisualisation sert `dist/` sur http://localhost:4173. Le site utilise des chemins relatifs et fonctionne dans un sous-dossier.
 
 ## Visiter
 
@@ -50,11 +50,12 @@ Sans configuration, la démonstration utilise IndexedDB et reste accessible à t
 
 ## Chargement et fluidité
 
-- L’accueil ne crée aucun contexte WebGL. Les vignettes se chargent à l’approche du défilement. Le code de l’atelier, le moteur 3D et les effets avancés sont des modules distincts.
-- Le navigateur charge les deux textures du bâtiment, les masques du logo et les aperçus à l’entrée en 3D. Les douze affiches utilisent des aperçus WebP de 384 × 576 px maximum. Les huit estampes sont des SVG. Le moteur ne charge qu’une seule texture détaillée à la fois, après un bref arrêt du regard ou l’ouverture d’une fiche. Seule la visionneuse sur ordinateur demande les fichiers originaux.
+- La construction produit un accueil HTML avec `scripts/prerender.mjs`. Le navigateur demande immédiatement la vue adaptée à l’écran et React reprend la main dès son arrivée. Les entrées `?atelier`, `?apercu` et `?galerie` ignorent la vue publique. L’accueil ne crée aucun contexte WebGL. Les vignettes des parcours et du catalogue se chargent à l’approche du défilement. Le code de l’atelier, le moteur 3D et les effets avancés sont des modules distincts.
+- Au clic, les deux textures du bâtiment et jusqu’à deux aperçus de la salle choisie sont demandés en parallèle du moteur. Sur téléphone, le chêne utilise une texture WebP de 640 × 640 px. Les masques du logo sont chargés à l’approche du hall. Le chargement peut être annulé, et la première image 3D remplace immédiatement la vue d’attente.
+- Les œuvres visibles ont la priorité. Deux aperçus peuvent être en cours de chargement à la fois. Au-delà de huit aperçus sur tactile ou quatorze sur ordinateur, la file libère les textures hors champ. Les cartels sont dessinés à leur première apparition. Les douze affiches utilisent des aperçus WebP de 384 × 576 px maximum. Les huit estampes sont des SVG. Le moteur ne charge qu’une seule texture détaillée à la fois, après un bref arrêt du regard ou l’ouverture d’une fiche. Seule la visionneuse sur ordinateur demande les fichiers originaux.
 - Le rendu à l’écran se fait à la demande. Une caméra immobile, après chargement et animations, ne redessine plus la scène. Un onglet masqué met le rendu à l’écran en pause. Le casque suit les images de sa session.
 - Sur écran tactile, le rendu léger limite la densité à 1 et la surface à 760 000 pixels, sans anticrénelage multisample ni post-traitement. La définition peut encore baisser de 20 % par axe pendant une visite lente. Sur ordinateur, les effets de qualité Haute se chargent à la demande dans le menu Œuvres.
-- Le bâtiment utilise des géométries regroupées par matière et des ombres précalculées. Les murs entièrement opaques masquent les cadres et cartels hors de vue. Les reflets du bronze sont précalculés. La lumière et les reflets n’utilisent pas de lancer de rayons.
+- Le bâtiment utilise des géométries regroupées par matière et des ombres précalculées. Les murs entièrement opaques masquent les cadres et cartels hors de vue. Les reflets du bronze et l’éclairage ambiant sont précalculés. Après une modification de la lumière ou du format CubeUV, suivre les instructions de `scripts/prepare-lighting.js`. La lumière et les reflets n’utilisent pas de lancer de rayons.
 - Une perte de contexte graphique renvoie au catalogue sans relance automatique. Ces précautions ne permettent pas d’établir la cause d’un redémarrage système, ni de garantir la compatibilité de la 3D avec chaque téléphone.
 
 Pour mesurer le rendu, ouvrir `?debug`, entrer en 3D puis exécuter `window.__ab.stats()` dans la console. À position fixe, comparer le compteur `frames` après stabilisation puis trois secondes plus tard. Le compteur doit repartir au mouvement. Les champs `calls`, `triangles`, `textures`, `width`, `height` et `dpr` aident à comparer les appareils. La cadence est échantillonnée en mouvement uniquement.
@@ -64,7 +65,7 @@ Pour mesurer le rendu, ouvrir `?debug`, entrer en 3D puis exécuter `window.__ab
 - `src/data/artworks.json` définit la collection principale. Chaque entrée indique la salle, le mur, la position le long du mur, la hauteur du centre et les dimensions affichées en mètres. Conserver le rapport de l’image. Le prix facultatif est exprimé en euros. Les huit estampes des salles Sauge et Rose sont hors commerce.
 - `src/scene/layout.ts` définit les murs et les obstacles. Les 20 positions du JSON servent aussi d’emplacements dans l’atelier. Leur ordre détermine les numéros enregistrés. Une modification de cet ordre demande une migration des accrochages déjà publiés.
 - `public/artworks/full/` conserve les originaux, `tex/` les textures détaillées, `preview/` les aperçus et `editions/` les estampes. La commande `python3 scripts/prepare_previews.py` utilise Pillow avec WebP pour régénérer les aperçus à partir de `tex/` sans toucher aux originaux ni au logo.
-- `src/visit.ts` définit les destinations et parcours. `nav.ts` et `cameraPath.ts` calculent les trajets. `Player.tsx` assure les déplacements et le cadrage. Les vues de `public/visite/` sont des captures de la scène, à renouveler après une modification du bâtiment.
+- `src/visit.ts` définit les destinations et parcours. `nav.ts` et `cameraPath.ts` calculent les trajets. `Player.tsx` assure les déplacements et le cadrage. Les vues de `public/visite/` sont des captures de la scène, à renouveler après une modification du bâtiment. La bande de vignettes `index.webp` suit l’ordre des sept salles de `placeIds`.
 - Les textures de sol et de chêne proviennent de [Poly Haven](https://polyhaven.com) sous licence CC0. Les polices Cormorant Garamond et Jost sont distribuées sous licence SIL Open Font.
 
 ## GitHub Pages

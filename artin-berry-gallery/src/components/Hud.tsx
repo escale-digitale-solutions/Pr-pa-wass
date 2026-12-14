@@ -29,9 +29,7 @@ export function Hud({ entry }: { entry: Entry }) {
 
   useEffect(() => {
     const off = controller.subscribe(p => setRoom(roomOf(p)))
-    const place = entry.tour == null ? entry.place : routes[entry.tour].stops[0]
     if (entry.art) select(entry.art)
-    else if (place && place !== 'rot') controller.goTo(places[place].view, undefined, true)
     const update = () => setFull(!!document.fullscreenElement)
     document.addEventListener('fullscreenchange', update)
     return () => { off(); document.removeEventListener('fullscreenchange', update) }

@@ -1,5 +1,5 @@
-import { useLoader } from '@react-three/fiber'
-import { useEffect, useMemo } from 'react'
+import { useFrame, useLoader } from '@react-three/fiber'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -108,6 +108,15 @@ function LogoWall() {
   )
 }
 
+/** Le mur du logo tourne le dos à la rotonde, il ne se voit que du hall. */
+function HallSign() {
+  const [approaching, setApproaching] = useState(false)
+  useFrame(({ camera }) => {
+    if (!approaching && camera.position.z > HALL.z0 - 1.2) setApproaching(true)
+  })
+  return approaching ? <Suspense fallback={null}><LogoWall /></Suspense> : null
+}
+
 export function Furniture({ mats }: { mats: Materials }) {
   const model = useMemo(furnitureGeometry, [])
   useEffect(() => () => Object.values(model).forEach(item => item.dispose()), [model])
@@ -129,7 +138,7 @@ export function Furniture({ mats }: { mats: Materials }) {
       </mesh>
       <OliveTrees mats={mats} />
       <Sculptures mats={mats} />
-      <LogoWall />
+      <HallSign />
     </group>
   )
 }

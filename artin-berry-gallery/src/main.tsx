@@ -8,13 +8,22 @@ import '@fontsource/jost/latin-300.css'
 import '@fontsource/jost/latin-400.css'
 import '@fontsource/jost/latin-500.css'
 import './styles/ui.css'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import App from './App'
 
+import { loadCart, useGallery } from './store'
 import { custom, query } from './visit'
 
-const root = createRoot(document.getElementById('root')!)
+const container = document.getElementById('root')!
 async function start() {
+  // Le serveur statique envoie l’accueil public. L’atelier et les galeries
+  // personnelles sont montés à part, avec leur propre catalogue.
+  if (!custom && !query.has('atelier') && container.hasChildNodes()) {
+    hydrateRoot(container, <App />)
+    return
+  }
+  const root = createRoot(container)
+  if (custom || query.has('atelier')) root.render(<p role="status" className="notice">Ouverture de la galerie…</p>)
   try {
     if (query.has('atelier')) {
       const { default: Atelier } = await import('./atelier/Atelier')
@@ -34,5 +43,6 @@ async function start() {
     </main>)
   }
 }
-if (custom || query.has('atelier')) root.render(<p role="status" className="notice">Ouverture de la galerie…</p>)
+// Zustand conserve l’état initial vide pour l’hydratation et rend ensuite le panier local.
+useGallery.setState({ cart: loadCart() })
 void start()

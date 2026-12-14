@@ -5,7 +5,10 @@ import { Catalogue, type Selection } from './components/Catalogue'
 import { Lightbox } from './components/Lightbox'
 import { ArtworkPanel } from './components/ArtworkPanel'
 import type { Entry } from './visit'
+import { Loader } from './components/Loader'
+import { prepareSceneImages } from './scene/assets'
 import './styles/gallery.css'
+import './styles/cover.css'
 
 const ImmersiveApp = lazy(() => import('./ImmersiveApp'))
 class RenderBoundary extends Component<{ children: ReactNode; onFailure: () => void }, { failed: boolean }> {
@@ -27,6 +30,7 @@ export default function App({ title }: { title?: string }) {
   const selection = useRef<Selection>({ top: 0, slide: 0, room: '', search: '' })
   const save = useCallback((value: Selection) => { selection.current = value }, [])
   const open = (destination: Entry) => {
+    prepareSceneImages(destination)
     setEntry(destination)
     setFailure(false)
     enter()
@@ -41,7 +45,14 @@ export default function App({ title }: { title?: string }) {
     return () => window.removeEventListener('gallery-render-failed', fail)
   }, [])
   useEffect(() => {
-    if (visiting) return
+    if (visiting) {
+      if (ready) return
+      // Couvre également un module bloqué avant la création du contexte WebGL.
+      const id = window.setTimeout(() => {
+        if (!useGallery.getState().ready) fail()
+      }, 35000)
+      return () => window.clearTimeout(id)
+    }
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -52,15 +63,15 @@ export default function App({ title }: { title?: string }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [visiting])
+  }, [visiting, ready])
   return <>
     {visiting ? <>
       <RenderBoundary onFailure={fail}>
-        <Suspense fallback={<div className="notice" role="status">Ouverture de la visite 3D…</div>}>
+        <Suspense fallback={null}>
           <ImmersiveApp entry={entry} />
         </Suspense>
       </RenderBoundary>
-      {!ready && <button className="exitLoad btn btn--ghost" onClick={goHome}>Retour au catalogue</button>}
+      {!ready && <Loader entry={entry} />}
     </> : <>
       <Catalogue title={title} open={open} failure={failure} restore={selection.current} save={save} blocked={!!panel || modal} />
       {panel && <div className="paper-shade" onClick={() => useGallery.getState().select(null)} />}

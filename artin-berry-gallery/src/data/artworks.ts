@@ -28,7 +28,7 @@ export interface Artwork {
 
 export const ARTWORKS = raw as Artwork[]
 
-export const asset = (path: string) => /^(?:https:\/\/|blob:)/i.test(path) ? path : `${import.meta.env.BASE_URL}${path}`
+export const asset = (path: string) => /^(?:https:\/\/|blob:)/i.test(path) ? path : `${import.meta.env.SSR ? './' : import.meta.env.BASE_URL}${path}`
 
 export interface ArtworkPose {
   /** centre de l'œuvre, sur le mur */

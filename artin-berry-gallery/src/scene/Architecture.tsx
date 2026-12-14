@@ -1,4 +1,4 @@
-import { type ThreeEvent, useThree } from '@react-three/fiber'
+import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -7,6 +7,9 @@ import { controller } from './controller'
 import { type Box, HALL, PLINTH, ROOMS, ROT, SHELL_BOXES, SUN_DIR, WALLS, wallColorAt, wallSegments } from './layout'
 import type { Materials } from './materials'
 import { Joinery, Daylight } from './Joinery'
+import { Garden } from './OliveTrees'
+import { hiddenByWall } from './visibility'
+import { viewFrustum } from './viewFrustum'
 import { gradientTexture } from './textures'
 
 const WHITE = new THREE.Color('#eee4d1')
@@ -187,9 +190,8 @@ function Shell({ mats }: { mats: Materials }) {
  * et légère occlusion au pied des murs. Calculé une fois, sans coût à l'affichage.
  */
 function Trims() {
-  const { glow, ceil, ao, gradUp } = useMemo(() => {
+  const { glow, ao, gradUp } = useMemo(() => {
     const glow = quads()
-    const ceil = quads()
     const ao = quads()
     const black = new THREE.Color(0, 0, 0)
     const e = 0.004
@@ -208,7 +210,7 @@ function Trims() {
         glow.add([[ax, r.h - 1.15, az], [bx2, r.h - 1.15, bz2], [bx2, r.h - 0.1, bz2], [ax, r.h - 0.1, az]], [[0, 0], [1, 0], [1, 1], [0, 1]], wallGlow)
         const d = 1
         const y = r.h - e
-        ceil.add([[ax, y, az], [bx2, y, bz2], [bx2 + s.nx * d, y, bz2 + s.nz * d], [ax + s.nx * d, y, az + s.nz * d]], [[0, 1], [1, 1], [1, 0], [0, 0]], ceilGlow)
+        glow.add([[ax, y, az], [bx2, y, bz2], [bx2 + s.nx * d, y, bz2 + s.nz * d], [ax + s.nx * d, y, az + s.nz * d]], [[0, 1], [1, 1], [1, 0], [0, 0]], ceilGlow)
       }
       for (const s of wallSegments(r, true)) {
         const ax = s.ax + s.nx * e
@@ -218,18 +220,15 @@ function Trims() {
         ao.add([[ax, PLINTH, az], [bx2, PLINTH, bz2], [bx2, 0.62, bz2], [ax, 0.62, az]], [[0, 1], [1, 1], [1, 0], [0, 0]], black)
       }
     }
-    return { glow: glow.build(), ceil: ceil.build(), ao: ao.build(), gradUp: gradientTexture(2.2) }
+    return { glow: glow.build(), ao: ao.build(), gradUp: gradientTexture(2.2) }
   }, [])
   return (
     <group>
       <mesh geometry={glow} renderOrder={1}>
-        <meshBasicMaterial map={gradUp} vertexColors blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh geometry={ceil} renderOrder={1}>
-        <meshBasicMaterial map={gradUp} vertexColors blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial map={gradUp} vertexColors blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} side={THREE.DoubleSide} forceSinglePass />
       </mesh>
       <mesh geometry={ao} renderOrder={1}>
-        <meshBasicMaterial color="#000000" alphaMap={gradUp} transparent opacity={0.17} depthWrite={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#000000" alphaMap={gradUp} transparent opacity={0.17} depthWrite={false} side={THREE.DoubleSide} forceSinglePass />
       </mesh>
     </group>
   )
@@ -414,7 +413,7 @@ function Facade({ mats }: { mats: Materials }) {
       <mesh geometry={frame} material={mats.bronze} />
       <mesh position={[0, HALL.h / 2, z + 0.05]}>
         <planeGeometry args={[HALL.x1 - HALL.x0, HALL.h]} />
-        <meshPhysicalMaterial color="#e6eef0" transparent opacity={0.1} roughness={0.04} envMapIntensity={1.4} side={THREE.DoubleSide} depthWrite={false} />
+        <meshPhysicalMaterial color="#e6eef0" transparent opacity={0.1} roughness={0.04} envMapIntensity={1.4} side={THREE.DoubleSide} forceSinglePass depthWrite={false} />
       </mesh>
     </group>
   )
@@ -493,11 +492,24 @@ const skyFragment = /* glsl */ `
 
 /** Extérieur : ciel, parvis minéral et mur de clôture. */
 function Exterior({ mats }: { mats: Materials }) {
+  // La façade vitrée est le seul point de vue vers le ciel, la cour et le jardin.
+  // Un test sur la baie évite les grandes surfaces et tous les arbres hors champ.
+  const group = useRef<THREE.Group>(null!)
+  const opening = useMemo(() => new THREE.Box3(
+    new THREE.Vector3(HALL.x0 - 0.1, -0.1, HALL.z1 - 0.1),
+    new THREE.Vector3(HALL.x1 + 0.1, HALL.h + 0.1, HALL.z1 + 0.2),
+  ), [])
+  useFrame(({ camera, gl }) => {
+    const { x, z } = camera.position
+    group.current.visible = gl.xr.isPresenting || (viewFrustum(camera).intersectsBox(opening) && !hiddenByWall(x, z, HALL))
+  })
   const sun = useMemo(() => new THREE.Vector3(...SUN_DIR).normalize().multiplyScalar(-1), [])
   const court = useMemo(() => merge([bx(-24, 24, 0, 3.6, 30, 30.5), bx(-24.5, -24, 0, 3.6, 10, 30.5), bx(24, 24.5, 0, 3.6, 10, 30.5)]), [])
   return (
-    <group>
-      <mesh>
+    <group ref={group}>
+      <Facade mats={mats} />
+      <Garden mats={mats} />
+      <mesh renderOrder={10}>
         <sphereGeometry args={[64, 32, 20]} />
         <shaderMaterial side={THREE.BackSide} depthWrite={false} vertexShader={skyVertex} fragmentShader={skyFragment} uniforms={{ uSun: { value: sun } }} toneMapped={false} />
       </mesh>
@@ -519,7 +531,6 @@ export function Architecture({ mats }: { mats: Materials }) {
       <Joinery mats={mats} />
       <Daylight />
       <SunPatch />
-      <Facade mats={mats} />
       <CeilingDetails mats={mats} />
       <Exterior mats={mats} />
     </group>

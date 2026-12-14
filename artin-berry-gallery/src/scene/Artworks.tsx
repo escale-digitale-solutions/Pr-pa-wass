@@ -1,10 +1,10 @@
-import { type ThreeEvent, useFrame, useLoader, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import * as THREE from 'three'
 import { ARTWORKS, type Artwork, POSES, asset, formatPrice } from '../data/artworks'
 import { useGallery } from '../store'
-import { ARTWORK_PREVIEWS } from './assets'
+import { createPreviewQueue } from './previewQueue'
 import { ROOMS, TABLET, wallColorAt } from './layout'
 import type { Materials } from './materials'
 import { frameInnerShadowTexture, poolTexture, softRectTexture } from './textures'
@@ -110,29 +110,42 @@ const panelFonts = Promise.allSettled([
 
 function usePanelTexture(a: Artwork, inCart: boolean) {
   const invalidate = useThree((s) => s.invalidate)
+  const dirty = useRef(true)
   const texture = useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = useGallery.getState().isTouch ? 240 : 320
-    canvas.height = canvas.width * PH / PW
-    const t = new THREE.CanvasTexture(canvas)
+    const t = new THREE.Texture()
     t.colorSpace = THREE.SRGBColorSpace
     t.anisotropy = 4
     return t
   }, [])
+  useLayoutEffect(() => {
+    dirty.current = true
+    invalidate()
+  }, [a, inCart, invalidate])
   useEffect(() => {
     let alive = true
-    const paint = () => {
+    if (document.fonts.status === 'loading') panelFonts.then(() => {
       if (!alive) return
-      drawPanel(texture.image, a, inCart)
-      texture.needsUpdate = true
+      dirty.current = true
       invalidate()
+    })
+    return () => { alive = false; texture.dispose() }
+  }, [texture, invalidate])
+
+  // Three appelle ce crochet uniquement lorsque le cartel est dans le champ.
+  // Aucun canevas alloué ni texte mesuré pour les salles non visitées.
+  function paint() {
+    if (!dirty.current) return
+    if (!texture.image) {
+      const canvas = document.createElement('canvas')
+      canvas.width = useGallery.getState().isTouch ? 240 : 320
+      canvas.height = canvas.width * PH / PW
+      texture.image = canvas
     }
-    paint()
-    if (document.fonts.status === 'loading') panelFonts.then(paint)
-    return () => { alive = false }
-  }, [a, inCart, texture, invalidate])
-  useEffect(() => () => texture.dispose(), [texture])
-  return texture
+    drawPanel(texture.image, a, inCart)
+    texture.needsUpdate = true
+    dirty.current = false
+  }
+  return { texture, paint }
 }
 
 /**
@@ -379,7 +392,7 @@ function ArtworkPiece({ a, texture, mats }: { a: Artwork; texture: THREE.Texture
   const frameMat = a.frame === 'black' ? mats.blackMetal : a.frame === 'champagne' ? mats.champagne : a.frame === 'white' ? mats.whiteFrame : mats.oakFrame
   const inCart = useGallery((s) => !!s.cart[a.id])
   const bursting = useGallery((s) => s.burst?.id === a.id)
-  const panel = usePanelTexture(a, inCart)
+  const { texture: panel, paint } = usePanelTexture(a, inCart)
   const gl = useThree((s) => s.gl)
   const invalidate = useThree((s) => s.invalidate)
   const detailed = useDetail(a)
@@ -425,7 +438,7 @@ function ArtworkPiece({ a, texture, mats }: { a: Artwork; texture: THREE.Texture
         </mesh>
       </group>
       <group position={[labelOffset(a), labelY, PANEL.z]}>
-        <mesh onClick={onPanel} onPointerOver={onOver} onPointerOut={onOut}>
+        <mesh onBeforeRender={paint} onClick={onPanel} onPointerOver={onOver} onPointerOut={onOut}>
           <planeGeometry args={[PANEL.w, PANEL.h]} />
           <meshBasicMaterial map={panel} toneMapped={false} />
         </mesh>
@@ -508,27 +521,23 @@ function exhibitionDetails() {
 
 export function Artworks({ mats }: { mats: Materials }) {
   const gl = useThree((s) => s.gl)
+  const invalidate = useThree((s) => s.invalidate)
+  const previews = useMemo(() => createPreviewQueue(gl, useGallery.getState().isTouch, invalidate), [gl, invalidate])
+  useEffect(() => previews.dispose, [previews])
   const pieces = useRef<THREE.Group>(null!)
   const bounds = useMemo(() => ARTWORKS.map(artworkBounds), [])
   const previous = useRef({ x: NaN, z: NaN })
   useFrame(({ camera }) => {
     const { x, z } = camera.position
-    if (x === previous.current.x && z === previous.current.z) return
-    previous.current.x = x
-    previous.current.z = z
-    // Après le déplacement du visiteur, avant le dessin. Une rotation seule ne change rien.
     const children = pieces.current.children
-    for (let i = 0; i < children.length; i++) children[i].visible = !hiddenByWall(x, z, bounds[i])
-  })
-  const textures = useLoader(THREE.TextureLoader, ARTWORK_PREVIEWS)
-  useMemo(() => {
-    const aniso = Math.min(4, gl.capabilities.getMaxAnisotropy())
-    for (const t of textures) {
-      t.colorSpace = THREE.SRGBColorSpace
-      t.anisotropy = aniso
-      t.needsUpdate = true
+    // Seule une translation peut changer l’occlusion par les murs.
+    if (x !== previous.current.x || z !== previous.current.z) {
+      previous.current.x = x
+      previous.current.z = z
+      for (let i = 0; i < children.length; i++) children[i].visible = !hiddenByWall(x, z, bounds[i])
     }
-  }, [textures, gl])
+    previews.update(camera, children)
+  })
   const geo = useMemo(exhibitionDetails, [])
   const maps = useMemo(() => ({
     shadow: softRectTexture(256, 384, 44, 50, 168, 288, 18),
@@ -559,7 +568,7 @@ export function Artworks({ mats }: { mats: Materials }) {
         <meshBasicMaterial color={[4, 3.6, 3]} toneMapped={false} />
       </mesh>
       <group ref={pieces}>
-        {ARTWORKS.map((a, i) => <ArtworkPiece key={a.id} a={a} texture={textures[i]} mats={mats} />)}
+        {previews.slots.map(({ a, texture }) => <ArtworkPiece key={a.id} a={a} texture={texture} mats={mats} />)}
       </group>
     </group>
   )

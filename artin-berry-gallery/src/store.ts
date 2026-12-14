@@ -3,9 +3,9 @@ import { create } from 'zustand'
 export type Phase = 'landing' | 'visiting'
 export type Quality = 'high' | 'medium' | 'low'
 
-const params = new URLSearchParams(window.location.search)
+const params = new URLSearchParams(import.meta.env.SSR ? '' : window.location.search)
 const forced = params.get('quality') as Quality | null
-const isTouch = window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && window.matchMedia('(any-pointer: coarse)').matches)
+const isTouch = typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && window.matchMedia('(any-pointer: coarse)').matches))
 
 interface GalleryState {
   phase: Phase
@@ -52,7 +52,7 @@ interface GalleryState {
 
 const scope = params.get('galerie') || (params.has('apercu') ? 'apercu' : '')
 const CART_KEY = 'artin-berry-panier' + (scope ? '-' + scope : '')
-function loadCart(): Record<string, number> {
+export function loadCart(): Record<string, number> {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(CART_KEY) ?? '{}')
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
@@ -70,7 +70,7 @@ function saveCart(cart: Record<string, number>) {
 }
 
 export const useGallery = create<GalleryState>((set, get) => ({
-  cart: loadCart(),
+  cart: {},
   cartOpen: false,
   burst: null,
   addToCart: (id) => {

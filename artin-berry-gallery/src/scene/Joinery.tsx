@@ -6,6 +6,50 @@ import type { Materials } from './materials'
 
 const TAU = Math.PI * 2
 
+// Tous les tasseaux d'une finition reprennent le même profil. Écrire directement
+// dans le tampon final évite de créer puis de fusionner un millier de BoxGeometry.
+type Beam = [x: number, y: number, z: number, w: number, h: number, d: number, yaw: number, tilt: number]
+const cube = new THREE.BoxGeometry()
+
+function beams(parts: Beam[], wood: boolean) {
+  const { position, normal, uv } = cube.attributes
+  const indices = cube.index!.array
+  const xyz = new Float32Array(parts.length * position.count * 3)
+  const normals = new Float32Array(xyz.length)
+  const tex = new Float32Array(parts.length * uv.count * 2)
+  const Index = parts.length * position.count <= 65535 ? Uint16Array : Uint32Array
+  const index = new Index(parts.length * indices.length)
+  const p = new THREE.Vector3()
+  const euler = new THREE.Euler()
+  const rotation = new THREE.Matrix4()
+  for (let k = 0; k < parts.length; k++) {
+    const [x, y, z, w, h, d, yaw, tilt] = parts[k]
+    rotation.makeRotationFromEuler(euler.set(0, yaw, tilt))
+    const offset = k * position.count
+    const shift = wood ? Math.sin(x + z) : 0
+    for (let i = 0; i < position.count; i++) {
+      const j = offset + i
+      p.set(position.getX(i) * w, position.getY(i) * h, position.getZ(i) * d).applyMatrix4(rotation)
+      p.set(p.x + x, p.y + y, p.z + z).toArray(xyz, j * 3)
+      p.fromBufferAttribute(normal, i).applyMatrix4(rotation).toArray(normals, j * 3)
+      if (wood) {
+        const face = Math.floor(i / 4)
+        const u = face < 2 ? d : w
+        const v = face === 2 || face === 3 ? d : h
+        tex[j * 2] = uv.getX(i) * u * 0.6 + shift
+        tex[j * 2 + 1] = uv.getY(i) * v * 0.22
+      }
+    }
+    for (let i = 0; i < indices.length; i++) index[k * indices.length + i] = offset + indices[i]
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(xyz, 3))
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3))
+  geometry.setAttribute('uv', new THREE.BufferAttribute(tex, 2))
+  geometry.setIndex(new THREE.BufferAttribute(index, 1))
+  return geometry
+}
+
 // Une seule géométrie par finition, y compris les centaines de tasseaux et de nervures.
 function joinery() {
   const brass: THREE.BufferGeometry[] = []
@@ -14,18 +58,10 @@ function joinery() {
   const light: THREE.BufferGeometry[] = []
   const white: THREE.BufferGeometry[] = []
   const glass: THREE.BufferGeometry[] = []
+  const batches = new Map<THREE.BufferGeometry[], Beam[]>()
   function beam(batch: THREE.BufferGeometry[], x: number, y: number, z: number, w: number, h: number, d: number, yaw = 0, tilt = 0) {
-    const g = new THREE.BoxGeometry(w, h, d)
-    if (batch === timber) {
-      const uv = g.attributes.uv
-      for (let i = 0; i < uv.count; i++) {
-        const face = Math.floor(i / 4)
-        const u = face < 2 ? d : w
-        const v = face === 2 || face === 3 ? d : h
-        uv.setXY(i, uv.getX(i) * u * 0.6 + Math.sin(x + z), uv.getY(i) * v * 0.22)
-      }
-    }
-    batch.push(g.rotateZ(tilt).rotateY(yaw).translate(x, y, z))
+    if (!batches.has(batch)) batches.set(batch, [])
+    batches.get(batch)!.push([x, y, z, w, h, d, yaw, tilt])
   }
   function hoop(batch: THREE.BufferGeometry[], y: number, radius: number, gauge: number) {
     batch.push(new THREE.TorusGeometry(radius, gauge, 6, 96).rotateX(Math.PI / 2).translate(0, y, 0))
@@ -151,7 +187,8 @@ function joinery() {
       beam(timber, x + Math.sin(a) * off, y, z + Math.cos(a) * off, width, 0.15, 0.061, a)
     }
   }
-  return [brass, dark, timber, light, white, glass].map((parts) => mergeGeometries(parts)!)
+  for (const [batch, items] of batches) batch.push(beams(items, batch === timber))
+  return [brass, dark, timber, light, white, glass].map(parts => parts.length === 1 ? parts[0] : mergeGeometries(parts)!)
 }
 
 export function Joinery({ mats }: { mats: Materials }) {

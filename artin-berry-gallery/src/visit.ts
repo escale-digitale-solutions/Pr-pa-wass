@@ -1,6 +1,6 @@
 import { START, type Viewpoint } from './scene/controller'
 import { ROOMS } from './scene/layout'
-import { ARTWORKS } from './data/artworks'
+import { ARTWORKS, byId } from './data/artworks'
 
 export const places = {
   rot: { name: 'La Rotonde', view: START, color: '#b3a68e' },
@@ -27,6 +27,15 @@ export const routes: { name: string; stops: Place[]; intro: string; cover: strin
 ]
 
 export type Entry = { place?: Place; tour?: number; art?: string }
-export const query = new URLSearchParams(location.search)
+
+/** Une même destination pour les aperçus, le chargement et la première vue 3D. */
+export function startRoom({ art, tour, place }: Entry): Place {
+  const wall = art && byId(art)?.placement.wall
+  if (wall) return placeIds.find(id => wall.startsWith(id + '-')) ?? 'rot'
+  if (tour != null) return routes[tour].stops[0]
+  return place ?? 'rot'
+}
+
+export const query = new URLSearchParams(import.meta.env.SSR ? '' : location.search)
 export const custom = query.has('apercu') || query.has('galerie')
 export const numberLabel = (n: number) => String(n).padStart(2, '0')

@@ -1,18 +1,20 @@
-import { useProgress } from '@react-three/drei'
-import { asset } from '../data/artworks'
 import { useGallery } from '../store'
+import { custom, places, startRoom, type Entry } from '../visit'
+import { Glyph } from './Glyph'
+import { RoomView } from './RoomView'
 
-/** Écran de chargement : logo et filet de progression. */
-export function Loader() {
-  const ready = useGallery((s) => s.ready)
-  const { progress } = useProgress()
+/** Un seul écran, du clic à la première image de WebGL. Aucun délai minimum. */
+export function Loader({ entry }: { entry: Entry }) {
+  const place = startRoom(entry)
   return (
-    <div className={`loader ${ready ? 'is-done' : ''}`} aria-hidden={ready}>
-      <img className="loader__logo" src={asset('logo/artin-berry-logo-ink.png')} alt="Artin Berry" />
-      <div className="loader__bar">
-        <span style={{ transform: `scaleX(${ready ? 1 : Math.max(0.04, progress / 100)})` }} />
+    <div className={'loader' + (custom ? ' cover--private' : '')}>
+      <RoomView place={place} />
+      <div role="status">
+        <p>Ouverture de la visite 3D</p>
+        <strong>{places[place].name}</strong>
+        <div className="loader__bar" />
       </div>
-      <p className="loader__text">Préparation de la galerie</p>
+      <button onClick={useGallery.getState().goHome}><Glyph name="left" size={17} /> Retour au catalogue</button>
     </div>
   )
 }

@@ -7,7 +7,7 @@ export function Cart() {
   const open = useGallery((s) => s.cartOpen)
   const cart = useGallery((s) => s.cart)
   const { setCart, setQty, clearCart } = useGallery.getState()
-  const lines = ARTWORKS.filter((a) => a.price != null && cart[a.id] > 0)
+  const lines = !open ? [] : ARTWORKS.filter((a) => a.price != null && cart[a.id] > 0)
   const total = lines.reduce((sum, a) => sum + (a.price ?? 0) * cart[a.id], 0)
   const tab = open ? 0 : -1
   return (

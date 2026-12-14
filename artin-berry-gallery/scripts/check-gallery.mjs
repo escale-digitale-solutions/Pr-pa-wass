@@ -8,21 +8,31 @@ globalThis.window = { location, matchMedia: () => ({ matches: true }) }
 globalThis.document = { hidden: false }
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } })
 try {
-  const { places, routes, roomWorks } = await vite.ssrLoadModule('/src/visit.ts')
+  const { places, routes, roomWorks, startRoom } = await vite.ssrLoadModule('/src/visit.ts')
   const { ARTWORKS, POSES } = await vite.ssrLoadModule('/src/data/artworks.ts')
   const { clearLine, findPath, pathLength } = await vite.ssrLoadModule('/src/scene/nav.ts')
   const { advance, directionAhead, roundCorners } = await vite.ssrLoadModule('/src/scene/cameraPath.ts')
   const { hiddenByWall } = await vite.ssrLoadModule('/src/scene/visibility.ts')
   const { MotionBudget } = await vite.ssrLoadModule('/src/scene/MotionBudget.ts')
 
+  assert.equal(startRoom({}), 'rot')
+  routes.forEach(({ stops }, tour) => assert.equal(startRoom({ tour }), stops[0]))
+  for (const id of ['index', 'rot-mobile']) assert.ok(existsSync('public/visite/' + id + '.webp'))
+  const { MATERIAL_TEXTURES, LOGO_TEXTURES } = await vite.ssrLoadModule('/src/scene/assets.ts')
+  assert.ok(MATERIAL_TEXTURES.includes('./textures/oak-mobile.webp'))
+  for (const path of [...MATERIAL_TEXTURES, ...LOGO_TEXTURES, './textures/oak_diff.jpg']) {
+    assert.ok(existsSync('public/' + path), path)
+  }
   assert.equal(ARTWORKS.length, 20)
   assert.equal(new Set(ARTWORKS.map(a => a.id)).size, ARTWORKS.length)
   for (const id of Object.keys(places)) {
+    assert.equal(startRoom({ place: id }), id)
     assert.equal(roomWorks(id).length, ['rot', 'hall'].includes(id) ? 0 : 4, id)
     assert.ok(existsSync('public/visite/' + id + '.webp'), id)
   }
   for (const { stops } of routes) for (const id of stops) assert.ok(places[id], id)
   for (const a of ARTWORKS) {
+    assert.equal(startRoom({ art: a.id }), a.placement.wall.split('-')[0])
     for (const file of [a.image, a.imagePreview, a.imageFull].filter(Boolean))
       assert.ok(existsSync('public/' + file), file)
     const p = POSES[a.id]
